@@ -1,0 +1,4 @@
+gap_tolerance,episodes,median_days,share_30_days_or_more,B_N1_over_per_episode,B_N1_reoffence_30d,B_N10_over_per_episode,B_N10_reoffence_30d,B_N30_over_per_episode,B_N30_reoffence_30d,adaptive_5_over,adaptive_5_reoffence,fixed_5_N,fixed_5_over,fixed_5_reoffence,adaptive_10_over,adaptive_10_reoffence,fixed_10_N,fixed_10_over,fixed_10_reoffence,adaptive_20_over,adaptive_20_reoffence,fixed_20_N,fixed_20_over,fixed_20_reoffence
+0,6,2.0,0.03505,0.58389,0.72008,3.71784,0.25012,8.39488,0.07035,11.33558,0.05247,40,12.04497,0.04859,7.92485,0.09778,24,8.28009,0.09231,4.99261,0.20798,13,5.27999,0.19774
+1,6,3.0,0.06678,0.7863,0.57237,6.19662,0.24123,14.62202,0.06952,15.59662,0.05111,40,16.60207,0.04845,10.83766,0.09729,23,10.9453,0.09834,6.69134,0.21208,13,7.08682,0.19687
+2,6,4.0,0.08514,0.80703,0.49262,7.03472,0.24146,17.04835,0.0697,18.38171,0.05066,40,19.63186,0.04837,12.61985,0.09675,23,12.81633,0.09762,7.84617,0.20766,13,8.174,0.1958

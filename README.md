@@ -1,98 +1,84 @@
-# Wrongly blocked IP addresses: a mini simulation of two papers
+# Wrongly blocked IP addresses and reputation recovery: simulation
 
-COMP516 Research Methods, University of Liverpool, Group 4. Companion to our literature review
-*Wrongly Blocked IP Addresses and Reputation Recovery: A Scoping Review of Detection, Mitigation and Recovery Methods*.
+COMP516 Research Methods, University of Liverpool, Group 4. Companion to our scoping review
+*Wrongly Blocked IP Addresses and Reputation Recovery: A Scoping Review*.
 
-Live demo: https://yasmeenhumadian-ip-methods-sim-app-y2kcjc.streamlit.app (may take a moment to wake up)
+**Open `app/index.html` in any browser** (double-click it; no install, no internet). It lets you explore every result.
+The numbers behind it are in `outputs/results_sheet.md`, and plain-language notes are in `explainers/`.
 
-## What this is
+## What this answers
 
-A small, fully reproducible simulation that puts two published ways of deciding which IP addresses to block side by side, in one invented world where the truth is known.
+None of the 19 papers we kept tests how to *free* an IP address that was blocked wrongly. This project does, in two layers:
 
-- **Lewis et al. (2020):** check public blacklist databases, combine them in a cross-check score, and train ML models on an IP's address block and region.
-- **BlackEye (Jeon & Tak, 2022):** learn from what each IP did in the login logs, trained on a human agent's noisy labels that are cleaned first.
+1. **Real data (E1 to E4, E8).** Four years of public daily abuse lists (about 6.5 million listing episodes). How long do
+   addresses stay abusive, how often do they come back, what does each release rule cost, can a rule that learns from history
+   beat a single fixed rule, and what does the /24 rule do?
+2. **A simulated world (E5 to E8).** 100,000 addresses over 365 days with innocent users, shared addresses (campus, office, mobile
+   gateway), reassignment and attackers who replay real listing histories. Five detection methods from the papers are combined with
+   sixteen recovery settings, 20 simulated worlds each, scored by one file.
 
-We ask what both papers care about: how many attackers get caught, and how many innocent IPs, especially innocent shared IPs (a campus or an office behind one address), get blocked by mistake.
+The simulation shows how methods behave **under stated assumptions**, not on real traffic. Every setting is in
+`config/main.yaml`, tagged as from a paper, from the real data, or our own assumption; `main_assumptions.md` lists them with
+their check status and the limits we state.
 
-It is a simulation. Every number describes how the methods behave under our assumptions, not how they behave on real traffic.
+## The main findings (details and intervals in `outputs/results_sheet.md`)
 
-## The simulated world
+- Recovering early has a price on real data: lifting a block after 1 quiet day sees 57% of released addresses listed again
+  within 30 days; after 30 quiet days, 7%, at about 15 days blocked after each episode.
+- A rule that learns per address (network type, earlier episodes, last episode length) is only about as good as one well-chosen
+  fixed rule (between 6% worse and 11% better; roughly equal).
+- With no recovery, a method with very few false alarms still harms many innocent users, because correct blocks outlive the
+  attacker (the next person on the address, or the other users of a shared address).
+- Short fixed expiries free almost everyone quickly and cost little extra unblocked abuse in the base simulation; how little depends on how fast a
+  caught attacker is re-blocked (tested in E7).
+- Our simulated address reuse overshoots Ramanathan et al.'s maxima (stated as a limit).
 
-2,000 IP addresses (settings in `config/mini_methods.yaml`): normal single-user IPs, shared IPs with 5 to 50 users, obvious attackers, and "low-and-slow" attackers that look like normal users. Each IP has login activity over 7 days. The truth (`kind`, `is_malicious`, `n_users`) is hidden from every method and used only to score them.
-
-## Methods compared
-
-| Method | From | What it may see |
-|---|---|---|
-| Human agent | BlackEye baseline | Catches about 25% of attackers, 90% of its blocks are right (paper, Table 4) |
-| One blacklist database (4) | Lewis | Its own list (detection rates 13%, 16%, 46%, 73%) |
-| Cross-check | Lewis | Weighted vote of the four databases |
-| Naive Bayes, Random Forest, Logistic | Lewis | Address block, optionally region |
-| Logistic, Random Forest | BlackEye | Log features and the cross-check reputation score, trained on the agent's labels, with data cleansing |
-
-Every method is scored the same way (`simulator/evaluate.py`): share of attackers caught, precision, share of innocent IPs blocked, and share of innocent shared IPs blocked.
-
-## Main results
-
-Mean over 10 random worlds (full tables with standard deviations in `run_log.md`):
-
-| Method | Attackers caught | Innocent shared IPs wrongly blocked |
-|---|---|---|
-| Human agent | 26% | 0.5% |
-| Lewis cross-check | 86% | 11.8% |
-| Lewis Logistic (address and region) | 56% | 21.8% |
-| BlackEye Logistic (with cleansing) | 85% | 0.5% |
-
-BlackEye's data cleansing matters: without it the Logistic model wrongly blocks 5.1% of innocent shared IPs, and the Random Forest catches only 41% of attackers because it copies the agent's blind spots.
-
-## Run it
-
-Windows PowerShell:
+## Use it on your machine
 
 ```
 git clone https://github.com/YasmeenHumadian/ip-methods-sim
 cd ip-methods-sim
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-
-pytest                      # 52 tests
-streamlit run app.py        # the interactive demo
-python run_mini_methods.py  # both experiments, raw results go to runs/
+git checkout main-sim
 ```
+Open `app/index.html`. Read `outputs/` (tables and figures) and `explainers/`. Nothing else is needed.
 
-## Project layout
+To re-run (optional; needs Python 3.11+ and `pip install numpy pandas scipy scikit-learn matplotlib pyyaml pytest`):
 
 ```
-app.py                      Streamlit GUI (display only, no logic)
-run_mini_methods.py         runs experiments M1 and M2
-config/mini_methods.yaml    every setting, marked (paper) or (assumption)
-simulator/world.py          the invented world and its login activity
-simulator/databases.py      simulated blacklist databases
-simulator/methods_lewis.py  cross-check and Lewis-style ML
-simulator/methods_blackeye.py  human agent, cleansing, BlackEye models
-simulator/evaluate.py       scoring shared by every method
-simulator/experiments.py    experiments M1 (all methods) and M2 (cleansing on/off)
-tests/                      52 tests
-assumptions.md              every choice that is ours, not the papers'
-run_log.md                  results of each run
-docs/method_table.md        the methods as described in each paper
+python -m pytest --ignore=tests/test_app.py           # all tests (the prototype's test_app.py needs Streamlit)
+python data/fetch_data.py                             # about 1 GB download of the public lists
+python realdata/build_tables.py                       # episodes at three gap tolerances (about 10 minutes)
+python realdata/network_type.py                       # home ISP / mobile / cloud / other labels
+python realdata/e1_e2.py && python realdata/figures_e1_e2.py
+python realdata/adaptive.py && python realdata/figures_e3.py && python realdata/adaptive.py learn
+python realdata/slash24.py && python realdata/e8_gap.py
+python main_sim/check_world.py                        # the world against its targets
+python main_sim/experiments.py main                   # 20 simulated worlds (about 5 minutes)
+python main_sim/experiments.py sens                   # sensitivity runs (about 35 minutes; skips seeds already saved)
+python main_sim/aggregate.py && python main_sim/figures_sim.py && python main_sim/check_reuse.py
+python main_sim/results_sheet.py && python app/build_app.py
+```
+The per-world results of every run are saved in `runs_main/` so the summary tables can be rebuilt without re-running.
+
+## Layout
+
+```
+app/index.html          the results explorer (built by app/build_app.py from outputs/tables)
+explainers/             plain-language notes: the big picture, the world, methods and policies, reading the results
+config/main.yaml        every setting, tagged (paper), (real data) or (assumption)
+data/                   download script and derived tables (the 30 MB episode table is committed)
+realdata/               E1 to E4 and E8 on the real lists, the release-rule engine, the adaptive rule, the /24 rule
+main_sim/               the simulated world, detectors, recovery policies, scoring, run drivers, aggregation
+outputs/tables, figures every table and figure; outputs/results_sheet.md is the one place numbers come from
+runs_main/              raw per-world results (one file per seed)
+tests/                  the tests (hand-worked cases for the rules, scoring and generator)
+main_assumptions.md     what is from papers, from the data, and ours; the limits
+main_run_log.md         what was done in order, what went wrong, what was decided and why
+docs/prototype_readme.md   the earlier 2,000-address prototype (simulator/, app.py, assumptions.md, run_log.md), kept for transparency
 ```
 
-## Limits
+## The earlier prototype
 
-- Synthetic data. Features, attacker behaviour and the address-block feature are our inventions.
-- The Lewis-style ML sees only address block and region and is trained on true labels. It shows what that information can do in our world, not what Lewis' models do on real data.
-- BlackEye's advantage comes partly from the world: attackers leave behaviour in the logs by design.
-- Time-to-blacklist and recovery of wrongly blocked IPs are not simulated. Neither main paper studies recovery.
-
-See `assumptions.md` for the full list.
-
-## Next: the big simulation (planned)
-
-Adds time, time-to-blacklist, and recovery policies (fixed expiry, decaying score, probation) for wrongly blocked IPs, over 30 seeds and about four experiments. The mini version is a true subset of it.
-
-## References
-
-- Lewis, Tambaliuc, Narman, Yoo (2020). IP Reputation Analysis of Public Databases and Machine Learning Techniques. ICNC 2020. doi:10.1109/ICNC47757.2020.9049760
-- Jeon, Tak (2022). BlackEye: automatic IP blacklisting using machine learning from security logs. Wireless Networks 28:937-948. doi:10.1007/s11276-019-02201-5
+`simulator/`, `app.py`, `run_mini_methods.py` and `docs/prototype_readme.md` are the small 2,000-address prototype of two papers
+(Lewis et al. 2020 and BlackEye). The main simulation does not depend on its code; it borrows three of its measured values
+(cross-check recall and shared-address error, logistic recall and precision), which `main_assumptions.md` marks as prototype values.

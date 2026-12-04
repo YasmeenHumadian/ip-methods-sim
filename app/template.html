@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrongly blocked IP addresses: main simulation results</title>
+<style>
+  :root { color-scheme: light dark; --bg:#ffffff; --panel:#f6f7f9; --ink:#191919; --muted:#5f6368; --grid:#e4e4e4; --line:#cfd3d8; --accent:#257de0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#191919; --panel:#232527; --ink:#efefef; --muted:#a3a7ad; --grid:#34373a; --line:#44484c; --accent:#338ced; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 1020px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 22px 0 6px; } h3 { font-size: 15px; margin: 16px 0 4px; }
+  p { margin: 6px 0; } .muted { color: var(--muted); }
+  .note { background: var(--panel); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 10px 0; border-radius: 4px; }
+  nav { display:flex; flex-wrap:wrap; gap:6px; margin: 14px 0 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  nav button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px 18px; align-items:end; margin: 10px 0; }
+  .controls label { display:flex; flex-direction:column; font-size: 13px; color: var(--muted); gap: 3px; }
+  select, input[type=range] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 10px; margin: 10px 0; }
+  .card { background: var(--panel); border-radius: 8px; padding: 10px 12px; } .card b { display:block; font-size: 22px; } .card span { color: var(--muted); font-size: 13px; }
+  svg { display:block; max-width:100%; height:auto; } svg text { fill: var(--ink); font-size: 11px; } svg .m { fill: var(--muted); }
+  .charts3 { display:grid; grid-template-columns: repeat(auto-fit,minmax(290px,1fr)); gap: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0; } th, td { border-bottom: 1px solid var(--grid); padding: 4px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; } th { color: var(--muted); font-weight: 600; }
+  .legend { display:flex; flex-wrap:wrap; gap: 4px 14px; font-size: 12.5px; margin: 6px 0; } .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .checks { display:flex; flex-wrap:wrap; gap: 4px 14px; font-size: 13px; margin: 6px 0; } .checks label { display:flex; gap:5px; align-items:center; }
+  details { margin: 8px 0; } summary { cursor: pointer; color: var(--accent); }
+  ul { margin: 6px 0 6px 20px; padding: 0; } li { margin: 3px 0; }
+  .tag { display:inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Wrongly blocked IP addresses: results explorer</h1>
+<p class="muted">COMP516 Group 4 &middot; companion to <i>Wrongly Blocked IP Addresses and Reputation Recovery: A Scoping Review</i> &middot; works offline, no install.</p>
+<div class="note"><b>Read this first.</b> Tabs 1 and 3 use four years of real daily abuse lists (public AbuseIPDB-based lists). Tabs 2 and 4 come from a simulated world of 100,000 addresses whose users, shared addresses and attackers are built from the numbers in the papers we reviewed, plus assumptions that are ours (tab 5 lists every one). The simulation shows how methods behave <i>under those assumptions</i>, not on real traffic.</div>
+<nav role="tablist" id="tabs"></nav>
+<section id="view"></section>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const NS = 'http://www.w3.org/2000/svg';
+const fmt = (x, d = 0) => (x === null || x === undefined || Number.isNaN(x)) ? 'n/a' : Number(x).toLocaleString('en-GB', {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = (x, d = 1) => (x === null || x === undefined) ? 'n/a' : (100 * x).toFixed(d) + '%';
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); } for (const c of kids.flat()) e.append(c instanceof Node ? c : document.createTextNode(c)); return e; };
+const sv = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
+const methodById = Object.fromEntries(D.methods.map(m => [m.id, m]));
+const polLabel = Object.fromEntries(D.policies.map(p => [p.id, p.label]));
+
+/* ---------- scales and ticks ---------- */
+function makeScale(min, max, a, b, log) {
+  if (log) { const l0 = Math.log10(min), l1 = Math.log10(max); return v => a + (Math.log10(Math.max(v, min)) - l0) / (l1 - l0) * (b - a); }
+  return v => a + (v - min) / (max - min) * (b - a);
+}
+function ticksFor(min, max, log) {
+  if (log) { const t = []; for (let p = Math.ceil(Math.log10(min)); p <= Math.floor(Math.log10(max)); p++) t.push(Math.pow(10, p)); return t; }
+  const span = max - min, raw = span / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))); const step = [1, 2, 5, 10].map(k => k * mag).find(s => s >= raw);
+  const t = []; for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) t.push(+v.toFixed(10)); return t;
+}
+const short = v => v >= 1e6 ? (v / 1e6) + 'M' : v >= 1e3 ? (v / 1e3) + 'k' : String(v);
+
+/* ---------- generic charts ---------- */
+function lineChart({series, xmin, xmax, ymin, ymax, xlog, ylog, xlabel, ylabel, yfmt, marker, title, xticks, w = 320, hgt = 230}) {
+  const L = 48, R = 10, Tm = 26, B = 36, svg = sv('svg', {viewBox: `0 0 ${w} ${hgt}`, role: 'img', 'aria-label': title});
+  const sx = makeScale(xmin, xmax, L, w - R, xlog), sy = makeScale(ymin, ymax, hgt - B, Tm, ylog);
+  svg.append(sv('text', {x: L, y: 14, 'font-weight': 700}, title));
+  for (const t of ticksFor(ymin, ymax, ylog)) { svg.append(sv('line', {x1: L, x2: w - R, y1: sy(t), y2: sy(t), stroke: 'var(--grid)'})); svg.append(sv('text', {x: L - 5, y: sy(t) + 3, 'text-anchor': 'end', class: 'm'}, yfmt ? yfmt(t) : short(t))); }
+  for (const t of (xticks || ticksFor(xmin, xmax, xlog))) { svg.append(sv('line', {x1: sx(t), x2: sx(t), y1: Tm, y2: hgt - B, stroke: 'var(--grid)'})); svg.append(sv('text', {x: sx(t), y: hgt - B + 13, 'text-anchor': 'middle', class: 'm'}, short(t))); }
+  svg.append(sv('text', {x: (L + w - R) / 2, y: hgt - 6, 'text-anchor': 'middle', class: 'm'}, xlabel));
+  const yl = sv('text', {x: 11, y: (Tm + hgt - B) / 2, 'text-anchor': 'middle', class: 'm', transform: `rotate(-90 11 ${(Tm + hgt - B) / 2})`}, ylabel); svg.append(yl);
+  for (const s of series) {
+    const pts = s.points.filter(p => p[1] !== null && p[0] >= xmin && (!ylog || p[1] > 0));
+    svg.append(sv('polyline', {fill: 'none', stroke: s.color, 'stroke-width': 2, points: pts.map(p => `${sx(p[0])},${sy(Math.min(Math.max(p[1], ymin), ymax))}`).join(' ')}));
+  }
+  if (marker !== undefined && marker !== null) {
+    svg.append(sv('line', {x1: sx(marker.x), x2: sx(marker.x), y1: Tm, y2: hgt - B, stroke: 'var(--ink)', 'stroke-dasharray': '3 3'}));
+    for (const s of series) if (marker.y[s.name] !== undefined && marker.y[s.name] !== null) svg.append(sv('circle', {cx: sx(marker.x), cy: sy(Math.min(Math.max(marker.y[s.name], ymin), ymax)), r: 4.5, fill: s.color, stroke: 'var(--bg)', 'stroke-width': 1.5}));
+  }
+  return svg;
+}
+
+function dotChart({rows, xmin, xmax, xlog, xfmt, xlabel, vline, w = 920}) {
+  const nItems = Math.max(...rows.map(r => r.items.length)), step = 10, rowH = nItems * step + 14, L = 250, R = 20, Tm = 8, B = 34;
+  const hgt = Tm + rows.length * rowH + B, svg = sv('svg', {viewBox: `0 0 ${w} ${hgt}`, role: 'img', 'aria-label': xlabel});
+  const sx = makeScale(xmin, xmax, L, w - R, xlog);
+  for (const t of ticksFor(xmin, xmax, xlog)) { svg.append(sv('line', {x1: sx(t), x2: sx(t), y1: Tm, y2: hgt - B, stroke: 'var(--grid)'})); svg.append(sv('text', {x: sx(t), y: hgt - B + 14, 'text-anchor': 'middle', class: 'm'}, xfmt ? xfmt(t) : short(t))); }
+  svg.append(sv('text', {x: (L + w - R) / 2, y: hgt - 5, 'text-anchor': 'middle', class: 'm'}, xlabel));
+  if (vline !== undefined) svg.append(sv('line', {x1: sx(vline), x2: sx(vline), y1: Tm, y2: hgt - B, stroke: 'var(--muted)'}));
+  rows.forEach((r, i) => {
+    const top = Tm + i * rowH;
+    if (i > 0) svg.append(sv('line', {x1: 0, x2: w - R, y1: top, y2: top, stroke: 'var(--grid)'}));
+    svg.append(sv('text', {x: L - 8, y: top + rowH / 2 + 3, 'text-anchor': 'end'}, r.label));
+    r.items.forEach((it, j) => {
+      const y = top + 9 + j * step;
+      if (it.x === null || it.x === undefined) return;
+      if (it.lo !== null && it.lo !== undefined && it.hi !== null && it.hi !== undefined) svg.append(sv('line', {x1: sx(it.lo), x2: sx(it.hi), y1: y, y2: y, stroke: it.color, 'stroke-width': 1.4}));
+      const c = sv('circle', {cx: sx(it.x), cy: y, r: 3.4, fill: it.color, stroke: 'var(--bg)', 'stroke-width': 0.8});
+      c.append(sv('title', {}, `${it.name}: ${xfmt ? xfmt(it.x) : fmt(it.x, 2)}`)); svg.append(c);
+    });
+  });
+  return svg;
+}
+const legend = () => h('div', {class: 'legend'}, D.methods.map(m => h('span', {}, h('i', {style: `background:${m.color}`}), m.label)));
+const tableOf = (head, body) => h('table', {}, h('thead', {}, h('tr', {}, head.map(x => h('th', {}, x)))), h('tbody', {}, body.map(r => h('tr', {}, r.map(c => h('td', {}, c))))));
+const selectOf = (id, opts, val, onch) => { const s = h('select', {id}); opts.forEach(([v, l]) => { const o = h('option', {value: v}, l); if (String(v) === String(val)) o.selected = true; s.append(o); }); s.onchange = () => onch(s.value); return s; };
+
+/* ---------- tab 1: cost of recovering early (real data) ---------- */
+const state1 = {family: 'B', D: 1, type: 'all', idx: 9};
+function tab1(root) {
+  const rows = D.e2.filter(r => r.family === state1.family && r.D === state1.D && r.network_type === (state1.D === 1 ? state1.type : 'all')).sort((a, b) => a.N - b.N);
+  state1.idx = Math.min(state1.idx, rows.length - 1);
+  const cur = rows[state1.idx], N = cur.N, plot = rows.filter(r => r.N >= 1);
+  const fam = state1.family === 'B' ? 'N quiet days' : 'N days after listing';
+  root.append(h('h2', {}, 'The cost of recovering early (real data)'),
+    h('p', {}, 'Every real abuse episode is blocked. A release rule decides when to lift the block. Lift it sooner and fewer days are wasted blocking an address whose abuser has gone (the next innocent person on it would be locked out); lift it too soon and the abuser is often back. Move the slider to see the trade for each rule.'),
+    h('div', {class: 'controls'},
+      h('label', {}, 'Release rule', selectOf('fam', [['B', 'B: block while listed, plus N quiet days'], ['A', 'A: block N days after listing']], state1.family, v => { state1.family = v; state1.idx = 9; render(); })),
+      h('label', {}, 'Days to detect abuse', selectOf('dd', [[1, '1 day (base)'], [7, '7 days'], [39, '39 days (BlackEye system)']], state1.D, v => { state1.D = +v; render(); })),
+      h('label', {}, 'Network type', (() => { const s = selectOf('nt', [['all', 'All addresses'], ['home_isp', 'Home ISP'], ['mobile', 'Mobile'], ['cloud', 'Cloud'], ['other', 'Other']], state1.type, v => { state1.type = v; render(); }); s.disabled = state1.D !== 1; return s; })()),
+      h('label', {}, `N = ${N} days`, (() => { const r = h('input', {type: 'range', min: 0, max: rows.length - 1, value: state1.idx, step: 1, 'aria-label': 'N'}); r.oninput = () => { state1.idx = +r.value; render(); }; return r; })())));
+  const xticks = [1, 3, 10, 30, 100, 365];
+  const mk = (key, title, ymin, ymax, ylog, yfmt) => lineChart({series: [{name: 'v', color: 'var(--accent)', points: plot.map(r => [r.N, r[key]])}], xmin: 1, xmax: 365, ymin, ymax, xlog: true, ylog, xlabel: 'N (days)', ylabel: title, title, yfmt, xticks, marker: N >= 1 ? {x: N, y: {v: cur[key]}} : null});
+  root.append(h('div', {class: 'cards'},
+    h('div', {class: 'card'}, h('b', {}, fmt(cur.over_per_episode, 1) + ' days'), h('span', {}, 'blocked after the abuse stopped, per episode (over-blocked)')),
+    h('div', {class: 'card'}, h('b', {}, fmt(cur.leaked_per_episode, 2) + ' days'), h('span', {}, 'abuse days not blocked, per episode (leaked)')),
+    h('div', {class: 'card'}, h('b', {}, pct(cur.reoffence_30d)), h('span', {}, 'of released addresses listed again within 30 days'))));
+  root.append(h('div', {class: 'charts3'}, mk('over_per_episode', 'Over-blocked days per episode', 0.1, 200, true), mk('leaked_per_episode', 'Leaked abuse days per episode', 0, state1.family === 'A' ? 12 : 8, false), mk('reoffence_30d', 'Back within 30 days', 0, 1, false, v => Math.round(v * 100) + '%')));
+  root.append(h('p', {class: 'muted'}, `Rule ${state1.family} (${fam}), ${rows[0].episodes.toLocaleString('en-GB')} episodes. Detection delay ${state1.D} day(s). Source: outputs/tables/E2_release_curves.csv.`));
+  root.append(h('details', {}, h('summary', {}, 'Show the numbers as a table'), tableOf(['N', 'Over-blocked days/episode', 'Leaked days/episode', 'Back within 30 d'], rows.map(r => [r.N, fmt(r.over_per_episode, 2), fmt(r.leaked_per_episode, 3), pct(r.reoffence_30d)]))));
+  const e1 = D.e1;
+  root.append(h('h3', {}, 'How long real addresses stay listed, and how often they return'), tableOf(['Network type', 'Addresses', 'Median days', '90th percentile', '30 days or more', 'Back within 30 d'], e1.map(r => [r.network_type, fmt(r.addresses), fmt(r.median_days), fmt(r.p90_days), pct(r.share_30_days_or_more), pct(r.returned_within_30d_after_any_episode)])));
+}
+
+/* ---------- tab 2: methods x policies (simulation) ---------- */
+const METRICS = {
+  innocent_user_days_blocked: {label: 'Innocent user-days blocked', log: true, min: 3000, max: 6e6, help: 'Add up, over every innocent person, the days their address was blocked. Lower is better. Log scale.'},
+  innocent_users_affected: {label: 'Innocent users affected', log: true, min: 1000, max: 150000, help: 'Innocent people blocked on at least one day (a new occupant of an address counts as a new person). Lower is better.'},
+  freed_within_7d: {label: 'Share of blocked people freed within 7 days', log: false, min: 0, max: 1, fmt: v => Math.round(v * 100) + '%', help: 'Of the innocent people who were blocked, the share whose first block ended within 7 days while they were still on the address. Higher is better.'},
+  attacker_abuse_days_leaked: {label: 'Abuse days left unblocked', log: false, min: 80000, max: 170000, help: 'Days an attacker abused an address that was not blocked at the time (the price of recovering sooner). Lower is better. Total abuse is about 178,000 days.'},
+  innocent_addresses_blocked: {label: 'Innocent addresses blocked', log: true, min: 50, max: 4000, help: 'Addresses with no attacker that were blocked at some point (false flags). Does not depend on the recovery policy.'},
+};
+const state2 = {metric: 'innocent_user_days_blocked', pols: new Set(['none', 'fixed_10', 'fixed_30', 'decay_H3', 'probation_doubling', 'appeal_30pct', 'adaptive_10pct'])};
+function tab2(root) {
+  const m = METRICS[state2.metric];
+  const pols = D.policies.filter(p => state2.pols.has(p.id));
+  const get = (meth, pol) => D.e5.find(r => r.method === meth && r.policy === pol);
+  const rows = pols.map(p => ({label: p.label, items: D.methods.map(me => { const r = get(me.id, p.id); return r ? {x: r[state2.metric], lo: r[state2.metric + '_lo'], hi: r[state2.metric + '_hi'], color: me.color, name: me.label} : {}; })}));
+  root.append(h('h2', {}, 'Methods and recovery policies (simulation)'),
+    h('p', {}, 'Five detection methods, each combined with each recovery policy, run on the same 20 simulated worlds. Dots are averages over the 20 worlds; bars are 95% intervals (often smaller than the dot).'),
+    h('div', {class: 'controls'}, h('label', {}, 'What to show', selectOf('met', Object.entries(METRICS).map(([k, v]) => [k, v.label]), state2.metric, v => { state2.metric = v; render(); }))),
+    h('p', {class: 'muted'}, m.help),
+    h('div', {class: 'checks'}, D.policies.map(p => { const c = h('input', {type: 'checkbox'}); c.checked = state2.pols.has(p.id); c.onchange = () => { c.checked ? state2.pols.add(p.id) : state2.pols.delete(p.id); render(); }; return h('label', {}, c, p.label); })),
+    h('p', {}, h('button', {onclick: () => { state2.pols = new Set(D.policies.map(p => p.id)); render(); }}, 'Show all policies'), ' ', h('button', {onclick: () => { state2.pols = new Set(['none', 'fixed_10', 'fixed_30', 'decay_H3', 'probation_doubling', 'appeal_30pct', 'adaptive_10pct']); render(); }}, 'Key policies')),
+    legend());
+  if (!rows.length) { root.append(h('p', {}, 'Pick at least one policy.')); return; }
+  root.append(dotChart({rows, xmin: m.min, xmax: m.max, xlog: m.log, xfmt: m.fmt, xlabel: m.label}));
+  root.append(h('details', {open: ''}, h('summary', {}, 'Show the numbers as a table'),
+    tableOf(['Policy'].concat(D.methods.map(x => x.label)), pols.map(p => [p.label].concat(D.methods.map(me => { const r = get(me.id, p.id); if (!r) return 'n/a'; const f = m.fmt ? (v => pct(v, 1)) : (v => fmt(v)); return r[state2.metric + '_lo'] === null ? f(r[state2.metric]) : `${f(r[state2.metric])} (${f(r[state2.metric + '_lo'])} to ${f(r[state2.metric + '_hi'])})`; }))))));
+  root.append(h('div', {class: 'note'}, h('b', {}, 'How to read it. '), '“No recovery” means a block is never lifted. Short expiries free innocent people fastest but leave more abuse unblocked. For methods that rarely flag innocent addresses, most of the harm still comes from correct blocks that outlive the attacker: the next person on the address, or the other users of a shared address, are blocked for something they did not do.'));
+}
+
+/* ---------- tab 3: adaptive vs fixed (real data) ---------- */
+const state3 = {split: 'main'};
+function interp(xs, ys, x) { const idx = xs.map((v, i) => [v, ys[i]]).sort((a, b) => a[0] - b[0]); if (x <= idx[0][0]) return idx[0][1]; for (let i = 1; i < idx.length; i++) if (x <= idx[i][0]) { const [x0, y0] = idx[i - 1], [x1, y1] = idx[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return idx[idx.length - 1][1]; }
+function tab3(root) {
+  const curve = D.e3curve.filter(r => r.split === state3.split && r.N >= 1);
+  const pts = D.e3.filter(r => r.split === state3.split && r.policy.startsWith('adaptive'));
+  root.append(h('h2', {}, 'Adaptive release rule against one fixed rule (real data)'),
+    h('p', {}, 'The adaptive rule looks up how long to keep an address blocked from a table learned on earlier years: network type, how many times the address has offended, and how long its last episode was. It is then tested on later days it never saw. The grey line is a single fixed N for everyone; a dot below the line is better (fewer wasted blocked days for the same share coming back).'),
+    h('div', {class: 'controls'}, h('label', {}, 'Train / test split', selectOf('sp', [['main', 'Train to 1 Dec 2025, test 2 Dec 2025 to 1 Nov 2026'], ['earlier_year', 'Train to 1 Dec 2024, test 2 Dec 2024 to 1 Dec 2025']], state3.split, v => { state3.split = v; render(); }))));
+  const w = 640, hgt = 340, L = 56, R = 16, Tm = 12, B = 40, svg = sv('svg', {viewBox: `0 0 ${w} ${hgt}`, role: 'img', 'aria-label': 'adaptive versus fixed'});
+  const sx = makeScale(4, 40, L, w - R, true), sy = makeScale(0, 30, hgt - B, Tm, false);
+  for (const t of [5, 10, 20, 40]) { svg.append(sv('line', {x1: sx(t), x2: sx(t), y1: Tm, y2: hgt - B, stroke: 'var(--grid)'})); svg.append(sv('text', {x: sx(t), y: hgt - B + 14, 'text-anchor': 'middle', class: 'm'}, t)); }
+  for (const t of [0, 5, 10, 15, 20, 25, 30]) { svg.append(sv('line', {x1: L, x2: w - R, y1: sy(t), y2: sy(t), stroke: 'var(--grid)'})); svg.append(sv('text', {x: L - 6, y: sy(t) + 3, 'text-anchor': 'end', class: 'm'}, t + '%')); }
+  svg.append(sv('text', {x: (L + w - R) / 2, y: hgt - 6, 'text-anchor': 'middle', class: 'm'}, 'Over-blocked days per episode (cost)'));
+  svg.append(sv('text', {x: 12, y: (Tm + hgt - B) / 2, 'text-anchor': 'middle', class: 'm', transform: `rotate(-90 12 ${(Tm + hgt - B) / 2})`}, 'Released addresses back within 30 days'));
+  svg.append(sv('polyline', {fill: 'none', stroke: '#8a8a8a', 'stroke-width': 2, points: curve.filter(r => r.over_per_episode >= 4 && r.over_per_episode <= 40).map(r => `${sx(r.over_per_episode)},${sy(100 * r.reoffence_30d)}`).join(' ')}));
+  for (const p of pts) {
+    const cb = p.policy === 'adaptive_cost_balanced', col = cb ? '#257de0' : '#f47230', x = sx(p.over_per_episode), y = sy(100 * p.reoffence_30d);
+    const e = cb ? sv('rect', {x: x - 5, y: y - 5, width: 10, height: 10, fill: col, stroke: 'var(--bg)'}) : sv('circle', {cx: x, cy: y, r: 5, fill: col, stroke: 'var(--bg)'});
+    e.append(sv('title', {}, `${cb ? 'cost balanced' : 'every key meets target'}, target ${pct(p.target, 0)}: ${fmt(p.over_per_episode, 2)} over-blocked days, ${pct(p.reoffence_30d)} back`)); svg.append(e);
+    if (cb) svg.append(sv('text', {x: x + 8, y: y - 7}, pct(p.target, 0)));
+  }
+  root.append(h('div', {class: 'legend'}, h('span', {}, h('i', {style: 'background:#8a8a8a'}), 'One fixed N for everyone'), h('span', {}, h('i', {style: 'background:#f47230'}), 'Adaptive: every key meets the target'), h('span', {}, h('i', {style: 'background:#257de0;border-radius:2px'}), 'Adaptive: cost balanced (labelled by target)')), svg);
+  root.append(tableOf(['Variant', 'Target', 'Over-blocked days/episode', 'Back within 30 d', 'Fixed N: over-blocked at the same return rate', 'Saving'], pts.map(p => { const f = interp(curve.map(r => r.reoffence_30d), curve.map(r => r.over_per_episode), p.reoffence_30d); return [p.policy === 'adaptive_cost_balanced' ? 'cost balanced' : 'every key', pct(p.target, 0), fmt(p.over_per_episode, 2), pct(p.reoffence_30d), fmt(f, 2), pct((f - p.over_per_episode) / f)]; })));
+  root.append(h('div', {class: 'note'}, h('b', {}, 'The honest reading. '), 'The adaptive rule is about as good as a single well-chosen fixed rule: it saves between about -6% and +11% of the wasted blocked days, and the targets set on training years are missed by up to two points on the test years. What the table does learn is that addresses with more earlier episodes need longer blocks; the length of the last episode adds little.'));
+}
+
+/* ---------- tab 4: sensitivity ---------- */
+const state4 = {policy: 'none', metric: 'ratio_user_days'};
+function tab4(root) {
+  const pols = [...new Set(D.e7.map(r => r.policy))];
+  root.append(h('h2', {}, 'What if the assumptions are different?'),
+    h('p', {}, 'Each row changes one assumption of the simulated world and re-runs everything (20 worlds each). A dot at 1 means innocent user-days blocked did not change; 2 means they doubled. Worlds are re-drawn, so differences within a few percent are noise.'));
+  if (!D.e7.length) { root.append(h('p', {}, 'The sensitivity runs are not in this build of the page.')); return; }
+  root.append(h('div', {class: 'controls'}, h('label', {}, 'Recovery policy', selectOf('p4', pols.map(p => [p, polLabel[p] || p]), state4.policy, v => { state4.policy = v; render(); }))), legend());
+  const rows = D.variants.map(v => ({label: v.label, items: D.methods.map(me => { const r = D.e7.find(x => x.variant === v.id && x.method === me.id && x.policy === state4.policy); return r ? {x: r.ratio_user_days, color: me.color, name: me.label} : {}; })}));
+  root.append(dotChart({rows, xmin: 0.25, xmax: 8, xlog: true, xfmt: v => (+v.toPrecision(2)) + 'x', xlabel: 'Innocent user-days blocked, relative to the base setting', vline: 1}));
+  root.append(h('details', {}, h('summary', {}, 'Show the numbers as a table'), tableOf(['Change'].concat(D.methods.map(x => x.label)), D.variants.map(v => [v.label].concat(D.methods.map(me => { const r = D.e7.find(x => x.variant === v.id && x.method === me.id && x.policy === state4.policy); return r ? r.ratio_user_days.toFixed(2) + 'x' : 'n/a'; }))))));
+  if (D.e8.length) root.append(h('h3', {}, 'Real-data results under other gap tolerances'), h('p', {class: 'muted'}, 'A gap tolerance of 1 day means an address missing from the list for one day is treated as the same episode. The base is 1; 0 and 2 are the checks.'),
+    tableOf(['Tolerance (days)', 'Median episode', '30+ day episodes', 'N=30: over-blocked/episode', 'N=30: back within 30 d', 'Adaptive 10% over-blocked', 'Fixed N over-blocked (same target)'], D.e8.map(r => [r.gap_tolerance, fmt(r.median_days), pct(r.share_30_days_or_more), fmt(r.B_N30_over_per_episode, 1), pct(r.B_N30_reoffence_30d), fmt(r.adaptive_10_over, 2), fmt(r.fixed_10_over, 2)])));
+}
+
+/* ---------- tab 5: sources and limits ---------- */
+function tab5(root) {
+  const e4 = D.e4.filter(r => r.window === 'test_window');
+  root.append(h('h2', {}, 'Where every number comes from'),
+    h('p', {}, 'Every setting lives in config/main.yaml and is tagged with where it came from. main_assumptions.md in the repository lists them all with the check status. In short:'),
+    h('h3', {}, h('span', {class: 'tag'}, 'from the papers'), ' numbers taken from the 19 papers we kept'),
+    h('ul', {}, h('li', {}, 'Shared addresses are 1.6% of addresses and carry 41.1% of users; 82% of shared traffic is end-user ISP, 14% cloud (Hsu et al. 2026, a preprint).'),
+      h('li', {}, 'Fixed lines change hands about every 100 days, mobile and two fast ISPs every 1 to 1.5 days (Padmanabhan et al. 2020).'),
+      h('li', {}, 'The human-agent baseline catches 25% with 90% precision and takes 66.2 days to blacklist; automatic systems take 39.4 days (Jeon & Tak 2022, BlackEye).'),
+      h('li', {}, 'Huang-style detector at 94.56% true positives for 0.1% false positives and 99.85% for 1% (Huang et al. 2023).'),
+      h('li', {}, 'Appeals are decided within 5 days (Sommese et al. 2025). The /24 rule blocks a whole /24 once N of its addresses are listed, N = 1, 10, 15 (Likhomanov & Poliukh 2020).')),
+    h('h3', {}, h('span', {class: 'tag'}, 'real data'), ' measured from four years of daily abuse lists'),
+    h('ul', {}, h('li', {}, 'How long an address stays listed and how soon it returns (tab 1); attackers in the simulation replay real listing histories of their network type.'),
+      h('li', {}, `The /24 rule on the real lists: blocking the /24 of every listed address covers about ${fmt(e4[0].space_ratio_blocked_to_listed, 0)} times the listed space in the test window (paper: about 150 times); ${pct(e4[0].new_addresses_from_24s_never_listed_before, 0)} of new listings come from /24s with no earlier listing (paper: 50.3%). We do not simulate the /24 rule: in a 100,000-address world with 10% attackers every /24 holds attackers, so it would block everyone, which is an artefact of the simulation.`)),
+    h('h3', {}, h('span', {class: 'tag'}, 'our assumptions'), ' choices that are ours, not the papers\''),
+    h('ul', {}, h('li', {}, '10% of non-shared addresses host an attacker (for statistical power, not realism); 2% of shared addresses do.'),
+      h('li', {}, 'Each address is scored once; a caught attacker is blocked after an exponential delay; shared addresses get a higher false-flag rate (cross-check 11.8% and logistic 0.5% come from our earlier prototype, not a paper).'),
+      h('li', {}, 'Users per shared address are heavy-tailed (lognormal), an average of about 43; users per ordinary address is one at a time.'),
+      h('li', {}, 'The recovery policies (decay, probation, appeal rates, adaptive) are our own designs; no kept paper tests a recovery rule, which is the gap this simulation fills.'),
+      h('li', {}, '“No recovery” means a block is never lifted.')),
+    h('h3', {}, 'Limits'),
+    h('ul', {}, h('li', {}, 'The real list holds the worst offenders, so it shows how abuse persists, not who was wrongly blocked.'),
+      h('li', {}, 'Users, shared addresses and detector errors on shared addresses are simulated.'),
+      h('li', {}, 'Methods are simplified re-implementations from the papers\' descriptions, not the authors\' code. Hsu et al. 2026 is a preprint.'),
+      h('li', {}, 'Our simulated reuse overshoots Ramanathan et al. (2020): up to a few hundred innocent people on one blocked shared address and blocks of months for some, against their maxima of 78 people and 44 days. The heavy tail of shared pools and shared addresses that host a long-running attacker drive it, so absolute counts of innocent people are probably too high; the comparison between methods and policies is the useful part.'),
+      h('li', {}, 'One data family (AbuseIPDB-based lists).')));
+}
+
+/* ---------- shell ---------- */
+const TABS = [['t1', '1. Cost of recovering early (real data)', tab1], ['t2', '2. Methods and policies (simulation)', tab2], ['t3', '3. Adaptive vs fixed (real data)', tab3], ['t4', '4. What if assumptions change?', tab4], ['t5', '5. Sources and limits', tab5]];
+let current = 't1';
+function render() {
+  const nav = document.getElementById('tabs'); nav.replaceChildren(...TABS.map(([id, label]) => { const b = h('button', {role: 'tab', 'aria-selected': id === current ? 'true' : 'false'}, label); b.onclick = () => { current = id; render(); }; return b; }));
+  const view = document.getElementById('view'); view.replaceChildren(); TABS.find(t => t[0] === current)[2](view);
+}
+render();
+</script>
+</body>
+</html>

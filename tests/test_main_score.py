@@ -45,6 +45,9 @@ def test_every_metric_by_hand():
     assert s["innocent_user_days_blocked"] == 1 * 4 + 10 * 10 + 1 * 2 + 1 * 2
     assert s["innocent_users_affected"] == 1 + 10 + 1 + 1
     assert s["innocent_users_total"] == 1 + 1 + 10 + 1 + 1 + 5
+    # unit 0 is an attacker's address (innocents blocked there: 4 + 2 days, 2 people); unit 1 a false flag (100 + 2 days, 11 people)
+    assert s["innocent_user_days_from_attacker_addresses"] == 6 and s["innocent_user_days_from_false_flags"] == 102
+    assert s["innocent_users_affected_by_attacker_addresses"] == 2 and s["innocent_users_affected_by_false_flags"] == 11
     assert s["median_days_per_affected"] == 10.0
     assert s["freed_within_1d"] == 0.0
     assert s["freed_within_7d"] == pytest.approx(2 / 13)       # the two people freed after 2 days

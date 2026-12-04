@@ -104,3 +104,7 @@ sensitivity:                   # E7: one change at a time
   shared_attack_rate: [0.05, 0.10]
   fixed_line_median_days: [30, 300]
   shared_error_multiplier: [0.5, 2.0]
+  users_sigma: [0.6, 1.4]      # lighter and heavier tails of users per shared address
+  redetect_delay_days: [7, 39] # a caught attacker is re-blocked only after this many days of abuse (base 1): tests how much the headline depends on fast re-detection
+  seeds: 20                    # E7 uses the same number of seeds as the main grid
+  policies: [none, fixed_1, fixed_10, fixed_30, decay_H3, probation_doubling, appeal_30pct, adaptive_10pct]   # E7 runs these, to save time

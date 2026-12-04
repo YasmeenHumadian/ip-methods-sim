@@ -10,6 +10,9 @@ address for some days, standing for `weight` people on a shared address. A perso
   freed_within_{1,7,30}d        of the affected people, the share whose first block ended within that many days while
                                 they were still on the address (a person who leaves, or the year ends, while still
                                 blocked is not freed)
+  ..._from_false_flags / _from_attacker_addresses
+                                the same two counts split by where the block was: an address with no attacker, or an
+                                address that had an attacker (innocent people sharing it or inheriting it)
   innocent_addresses_blocked    addresses with no attacker that were blocked on at least one day
   attacker_abuse_days / caught / leaked
                                 abuse days of attacker addresses; those that fell on a blocked day; those that did not
@@ -49,6 +52,13 @@ def score(world, U, hist, att_abuse):
     out["innocent_user_days_blocked"] = int((wt * days).sum())
     out["innocent_users_affected"] = int(wt[hit].sum())
     out["innocent_users_total"] = int(world.sp_weight.astype(np.int64).sum())
+    # where the harm comes from: a flag on an address that had no attacker (a false flag), or a correct block on an
+    # attacker's address that an innocent person was on while it was blocked (sharing it, or inheriting it)
+    own = U.n_innocent_addr[su] == 0
+    out["innocent_user_days_from_false_flags"] = int((wt * days)[~own].sum())
+    out["innocent_user_days_from_attacker_addresses"] = int((wt * days)[own].sum())
+    out["innocent_users_affected_by_false_flags"] = int(wt[hit & ~own].sum())
+    out["innocent_users_affected_by_attacker_addresses"] = int(wt[hit & own].sum())
     out["median_days_per_affected"] = weighted_median(days[hit], wt[hit])
     # first block run inside each affected spell
     pad = np.zeros((K, 1), dtype=bool)

@@ -1,0 +1,13 @@
+policy,method,reference,ratio_user_days,lo,hi
+none,human,logistic,0.3056,0.2882,0.323
+none,crosscheck,logistic,2.234,2.171,2.297
+none,huang_precise,logistic,1.0513,1.037,1.0656
+none,huang_sensitive,logistic,1.2904,1.2701,1.3107
+fixed_10,human,logistic,0.3197,0.2986,0.3409
+fixed_10,crosscheck,logistic,2.1171,2.0472,2.187
+fixed_10,huang_precise,logistic,1.0597,1.0365,1.0829
+fixed_10,huang_sensitive,logistic,1.2845,1.2614,1.3076
+adaptive_10pct,human,logistic,0.3161,0.301,0.3311
+adaptive_10pct,crosscheck,logistic,2.186,2.1258,2.2461
+adaptive_10pct,huang_precise,logistic,1.056,1.0379,1.0742
+adaptive_10pct,huang_sensitive,logistic,1.2953,1.2743,1.3163
