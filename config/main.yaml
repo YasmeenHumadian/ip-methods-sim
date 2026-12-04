@@ -36,12 +36,16 @@ shared_addresses:
     cloud: 0.14
     other: 0.04
   users_min: 2                 # (assumption)
+  users_sigma: 1.0             # (assumption) spread of the heavy tail: users per shared address are lognormal with this sigma; the centre is
+                               # solved so shared addresses carry exactly share_of_users. E7 tries 0.6 (lighter) and 1.4 (heavier).
   users_check_max: 78          # (paper: Ramanathan et al. 2020) a check on the tail, not a cap
 
 reassignment:                  # days until an address changes hands, median
   fixed_line_median_days: 100  # (paper: Padmanabhan et al. 2020, ARIN fixed lines; the paper says this nears its measurement period, so the true median may be longer; E7 tries 30 and 300)
   mobile_median_days: 1.0      # (paper: Padmanabhan et al. 2020, mobile median about 1 day)
   fast_isp_median_days: 1.5    # (paper: Padmanabhan et al. 2020, Proximus 1.5, DTAG 1)
+  fast_isp_share_of_home_isp: 0.10   # (assumption) the paper names two fast ISPs, not their share; this share of home-ISP addresses is "fast"
+                               # Cloud and other addresses use the fixed-line median (assumption: no kept paper measures them).
 
 attackers:
   share_of_nonshared: 0.10     # (assumption) chosen for statistical power, not realism

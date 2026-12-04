@@ -1,0 +1,23 @@
+check,simulated,target,source,note
+share of addresses that are shared,0.016,0.016,Hsu et al. 2026,
+share of users on shared addresses (nominal),0.411,0.411,Hsu et al. 2026,exact by construction
+"share of innocent users on shared addresses, mid-year",0.4132,0.411,Hsu et al. 2026,a little above the target because attackers take non-shared addresses
+network type of shared addresses: home_isp,0.82,0.82,Hsu et al. 2026,
+network type of shared addresses: cloud,0.14,0.14,Hsu et al. 2026,
+network type of shared addresses: other,0.04,0.04,Hsu et al. 2026,
+attacker share of non-shared addresses,0.1,0.1,assumption,
+attacker share of shared addresses,0.02,0.02,assumption,
+shared addresses with more than 78 users (share),0.139,n/a,Ramanathan et al. 2020 (max 78 legitimate users on a reused address),"a check on the tail, not a cap; largest pool over seeds: 851"
+attacker episodes: median days (home_isp),3.0,3.0,real data E1,type of the host address; shared and non-shared pooled
+attacker episodes: share 30+ days (home_isp),0.0411,0.0511,real data E1,likely because the one-year window cuts the longest episodes
+attacker episodes: returned within 30 days (home_isp),0.4812,0.5342,real data E1,"likely because only the first part of a real history fits in one year, so fewer returns are seen"
+attacker episodes: median days (mobile),4.2,4.0,real data E1,type of the host address; shared and non-shared pooled
+attacker episodes: share 30+ days (mobile),0.0658,0.0875,real data E1,likely because the one-year window cuts the longest episodes
+attacker episodes: returned within 30 days (mobile),0.5991,0.6443,real data E1,"likely because only the first part of a real history fits in one year, so fewer returns are seen"
+attacker episodes: median days (cloud),3.6,4.0,real data E1,type of the host address; shared and non-shared pooled
+attacker episodes: share 30+ days (cloud),0.0647,0.0754,real data E1,likely because the one-year window cuts the longest episodes
+attacker episodes: returned within 30 days (cloud),0.48,0.5355,real data E1,"likely because only the first part of a real history fits in one year, so fewer returns are seen"
+attacker episodes: median days (other),4.0,4.0,real data E1,type of the host address; shared and non-shared pooled
+attacker episodes: share 30+ days (other),0.0701,0.0835,real data E1,likely because the one-year window cuts the longest episodes
+attacker episodes: returned within 30 days (other),0.5597,0.6203,real data E1,"likely because only the first part of a real history fits in one year, so fewer returns are seen"
+seconds to generate one world,0.53,n/a,timing,

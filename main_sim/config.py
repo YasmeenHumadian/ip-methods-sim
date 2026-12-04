@@ -42,6 +42,11 @@ def check_config(cfg):
             raise ValueError(f"real_data.second_split.{name} must be a date, got {ss[name]!r}")
     if not first < ss["train_end"] < ss["test_start"] <= ss["test_end"]:
         raise ValueError("real_data.second_split dates must run first_day < train_end < test_start <= test_end")
+    sa, ra = cfg["shared_addresses"], cfg["reassignment"]
+    if sa["users_sigma"] <= 0:
+        raise ValueError("shared_addresses.users_sigma must be above 0")
+    if not 0 <= ra["fast_isp_share_of_home_isp"] <= 1:
+        raise ValueError("reassignment.fast_isp_share_of_home_isp must be between 0 and 1")
     if rd["gap_tolerance_base"] < 0 or any(g < 0 for g in rd["gap_tolerance_check"]):
         raise ValueError("real_data gap tolerances must be 0 or more")
 

@@ -57,3 +57,18 @@ E4 (`realdata/slash24.py`, table `E4_slash24.csv`; 4 hand-worked tests).
 - New addresses from /24s with no earlier listing: 27% (test window and after the first year); paper: 50.3%.
   Our lists start in Nov 2022 and hold the worst offenders only, so "never listed before" means "not in 3 years of
   these lists"; the all-days figure (32.5%) is inflated by day 0, when every listed address counts as new.
+
+## Step 3: the simulated world (4 Dec 2026)
+
+- `main_sim/world.py` (generator), `realdata/chains.py` (real histories by type), `main_sim/check_world.py`
+  (checks, table `outputs/tables/world_checks.csv`), `tests/test_main_world.py` (10 tests).
+- One world of 100,000 addresses x 365 days takes about 0.5 s and 330 MB. 20 seeds of generation is about 10 s,
+  so generation will not be what limits the Step 5 runs; the detection and recovery loops will.
+- Matches over seeds 1 to 5: shared addresses 1.6%, users on them 41.1% (exact by construction; 41.3% of innocent
+  users mid-year), shared network mix exactly 82/14/4, attacker shares exactly 10% and 2%. Replayed attacker episodes:
+  median 3.0 / 4.2 / 3.6 / 4.0 days (home / mobile / cloud / other) against real 3 / 4 / 4 / 4; 30+ day share and 30-day
+  return share are a little lower than real (the one-year window cuts the histories).
+- Flag: 13.9% of shared addresses have more than 78 users and the largest has 851 (our lognormal tail). Reported, not capped.
+- Test strategy: counts and shares exact; every address's occupant spells tile the year around the attacker's stay with
+  no overlap; spells on shared addresses carry the pool minus any attacker; attackers replay a hand-made history exactly;
+  reassignment gaps follow the stated exponential (checked at medians 1, 1.5 and 100).
