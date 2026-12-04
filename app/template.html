@@ -93,7 +93,10 @@ function dotChart({rows, xmin, xmax, xlog, xfmt, xlabel, vline, w = 920}) {
   rows.forEach((r, i) => {
     const top = Tm + i * rowH;
     if (i > 0) svg.append(sv('line', {x1: 0, x2: w - R, y1: top, y2: top, stroke: 'var(--grid)'}));
-    svg.append(sv('text', {x: L - 8, y: top + rowH / 2 + 3, 'text-anchor': 'end'}, r.label));
+    const words = String(r.label).split(' '); let l1 = '', l2 = '';
+    for (const wd of words) { if (!l2 && (l1 + ' ' + wd).trim().length <= 34) l1 = (l1 + ' ' + wd).trim(); else l2 = (l2 + ' ' + wd).trim(); }
+    if (l2) { svg.append(sv('text', {x: L - 8, y: top + rowH / 2 - 4, 'text-anchor': 'end'}, l1)); svg.append(sv('text', {x: L - 8, y: top + rowH / 2 + 9, 'text-anchor': 'end'}, l2)); }
+    else svg.append(sv('text', {x: L - 8, y: top + rowH / 2 + 3, 'text-anchor': 'end'}, l1));
     r.items.forEach((it, j) => {
       const y = top + 9 + j * step;
       if (it.x === null || it.x === undefined) return;
@@ -192,15 +195,21 @@ function tab3(root) {
 
 /* ---------- tab 4: sensitivity ---------- */
 const state4 = {policy: 'none', metric: 'ratio_user_days'};
+const METRIC4 = [['ratio_user_days', 'Innocent user-days blocked'], ['ratio_users_affected', 'Innocent users affected'], ['ratio_leaked_days', 'Abuse days left unblocked']];
 function tab4(root) {
   const pols = [...new Set(D.e7.map(r => r.policy))];
+  const mlabel = Object.fromEntries(METRIC4);
   root.append(h('h2', {}, 'What if the assumptions are different?'),
-    h('p', {}, 'Each row changes one assumption of the simulated world and re-runs everything (20 worlds each). A dot at 1 means innocent user-days blocked did not change; 2 means they doubled. Worlds are re-drawn, so differences within a few percent are noise.'));
+    h('p', {}, 'Each row changes one assumption of the simulated world and re-runs everything (20 worlds each). A dot at 1 means the measure did not change; 2 means it doubled. Worlds are re-drawn, so differences within a few percent are noise.'));
   if (!D.e7.length) { root.append(h('p', {}, 'The sensitivity runs are not in this build of the page.')); return; }
-  root.append(h('div', {class: 'controls'}, h('label', {}, 'Recovery policy', selectOf('p4', pols.map(p => [p, polLabel[p] || p]), state4.policy, v => { state4.policy = v; render(); }))), legend());
-  const rows = D.variants.map(v => ({label: v.label, items: D.methods.map(me => { const r = D.e7.find(x => x.variant === v.id && x.method === me.id && x.policy === state4.policy); return r ? {x: r.ratio_user_days, color: me.color, name: me.label} : {}; })}));
-  root.append(dotChart({rows, xmin: 0.25, xmax: 8, xlog: true, xfmt: v => (+v.toPrecision(2)) + 'x', xlabel: 'Innocent user-days blocked, relative to the base setting', vline: 1}));
-  root.append(h('details', {}, h('summary', {}, 'Show the numbers as a table'), tableOf(['Change'].concat(D.methods.map(x => x.label)), D.variants.map(v => [v.label].concat(D.methods.map(me => { const r = D.e7.find(x => x.variant === v.id && x.method === me.id && x.policy === state4.policy); return r ? r.ratio_user_days.toFixed(2) + 'x' : 'n/a'; }))))));
+  root.append(h('div', {class: 'controls'}, h('label', {}, 'Recovery policy', selectOf('p4', pols.map(p => [p, polLabel[p] || p]), state4.policy, v => { state4.policy = v; render(); })),
+    h('label', {}, 'Measure', selectOf('m4', METRIC4, state4.metric, v => { state4.metric = v; render(); }))), legend());
+  const mk = state4.metric;
+  const find = (v, me) => D.e7.find(x => x.variant === v && x.method === me && x.policy === state4.policy);
+  const rows = D.variants.map(v => ({label: v.label, items: D.methods.map(me => { const r = find(v.id, me.id); return r ? {x: r[mk], color: me.color, name: me.label} : {}; })}));
+  root.append(dotChart({rows, xmin: 0.25, xmax: 8, xlog: true, xfmt: v => (+v.toPrecision(2)) + 'x', xlabel: mlabel[mk] + ', relative to the base setting', vline: 1}));
+  root.append(h('details', {}, h('summary', {}, 'Show the numbers as a table'), tableOf(['Change'].concat(D.methods.map(x => x.label)), D.variants.map(v => [v.label].concat(D.methods.map(me => { const r = find(v.id, me.id); return r ? r[mk].toFixed(2) + 'x' : 'n/a'; }))))));
+  root.append(h('p', {class: 'muted'}, 'Two things to know. How often an ordinary address changes hands leaves innocent user-days unchanged by construction (one person is on it every day); switch the measure to "users affected" to see it matter. And a 1-day expiry is cheap only if a caught attacker is re-blocked quickly: choose "Fixed expiry 1 day" and "Abuse days left unblocked" to see what slower re-blocking does (the "Re-blocked after 7 / 39 days" rows).'));
   if (D.e8.length) root.append(h('h3', {}, 'Real-data results under other gap tolerances'), h('p', {class: 'muted'}, 'A gap tolerance of 1 day means an address missing from the list for one day is treated as the same episode. The base is 1; 0 and 2 are the checks.'),
     tableOf(['Tolerance (days)', 'Median episode', '30+ day episodes', 'N=30: over-blocked/episode', 'N=30: back within 30 d', 'Adaptive 10% over-blocked', 'Fixed N over-blocked (same target)'], D.e8.map(r => [r.gap_tolerance, fmt(r.median_days), pct(r.share_30_days_or_more), fmt(r.B_N30_over_per_episode, 1), pct(r.B_N30_reoffence_30d), fmt(r.adaptive_10_over, 2), fmt(r.fixed_10_over, 2)])));
 }
@@ -230,6 +239,8 @@ function tab5(root) {
       h('li', {}, 'Users, shared addresses and detector errors on shared addresses are simulated.'),
       h('li', {}, 'Methods are simplified re-implementations from the papers\' descriptions, not the authors\' code. Hsu et al. 2026 is a preprint.'),
       h('li', {}, 'Our simulated reuse overshoots Ramanathan et al. (2020): up to a few hundred innocent people on one blocked shared address and blocks of months for some, against their maxima of 78 people and 44 days. The heavy tail of shared pools and shared addresses that host a long-running attacker drive it, so absolute counts of innocent people are probably too high; the comparison between methods and policies is the useful part.'),
+      h('li', {}, 'How cheap early release is depends on how fast a caught attacker is re-blocked; our base is 1 day, and tab 4 shows 7 and 39 days.'),
+      h('li', {}, 'The learned (adaptive) rule is about as good as one well-chosen fixed rule on the real data, not clearly better.'),
       h('li', {}, 'One data family (AbuseIPDB-based lists).')));
 }
 

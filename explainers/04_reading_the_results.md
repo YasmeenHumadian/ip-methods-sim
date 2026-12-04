@@ -21,7 +21,7 @@ world (paired), so differences between them are tighter than the intervals on si
    innocent person later shared or inherited. For the cross-check, 57% comes from false flags on shared addresses. This is the
    point of the whole review: precision is not the right yardstick for people harmed.
 2. *What depends on an assumption.* How little extra abuse early release lets through depends on how quickly a caught attacker is
-   re-blocked; E7 varies that and the other main assumptions. The adaptive rule is roughly equal to a fixed rule on the real data;
+   re-blocked; E7 varies that and the other main assumptions: for a 1-day expiry the extra abuse left unblocked is +5% with a 1-day re-block, +22% with 7 days and +50% with 39 days (logistic method), while the drop in innocent user-days stays large. The adaptive rule is roughly equal to a fixed rule on the real data;
    report it as such.
 
 **What we do not claim.** Absolute numbers of innocent people (the world's users are simulated and our reuse overshoots

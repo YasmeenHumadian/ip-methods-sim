@@ -80,13 +80,13 @@ def e6():
 
 
 VARIANT_LABELS = {
-    "shared_share_0.008": "Shared addresses 0.8% (base 1.6%)", "shared_share_0.032": "Shared addresses 3.2%",
-    "attacker_share_0.02": "Attackers on 2% of other addresses (base 10%)", "attacker_share_0.2": "Attackers on 20%",
-    "shared_attack_rate_0.05": "Attacker on 5% of shared addresses (base 2%)", "shared_attack_rate_0.1": "Attacker on 10%",
-    "fixed_line_median_days_30": "Fixed lines change hands every 30 d (base 100)", "fixed_line_median_days_300": "Every 300 d",
-    "shared_error_multiplier_0.5": "Shared-address error x0.5 (base x1)", "shared_error_multiplier_2.0": "Shared-address error x2",
-    "users_sigma_0.6": "Lighter tail of users per shared address", "users_sigma_1.4": "Heavier tail",
-    "redetect_delay_days_7": "Caught attacker re-blocked after 7 days of abuse (base 1)", "redetect_delay_days_39": "Re-blocked only after 39 days",
+    "shared_share_0.008": "Shared addresses 0.8% (base 1.6%)", "shared_share_0.032": "Shared addresses 3.2% (base 1.6%)",
+    "attacker_share_0.02": "Attackers on 2% of other addresses (base 10%)", "attacker_share_0.2": "Attackers on 20% of other addresses (base 10%)",
+    "shared_attack_rate_0.05": "Attacker on 5% of shared addresses (base 2%)", "shared_attack_rate_0.1": "Attacker on 10% of shared addresses (base 2%)",
+    "fixed_line_median_days_30": "Fixed lines change hands every 30 d (base 100)", "fixed_line_median_days_300": "Fixed lines change hands every 300 d (base 100)",
+    "shared_error_multiplier_0.5": "Shared-address error x0.5 (base x1)", "shared_error_multiplier_2.0": "Shared-address error x2 (base x1)",
+    "users_sigma_0.6": "Lighter tail of users per shared address (base sigma 1.0)", "users_sigma_1.4": "Heavier tail of users per shared address (base sigma 1.0)",
+    "redetect_delay_days_7": "Caught attacker re-blocked after 7 days of abuse (base 1)", "redetect_delay_days_39": "Caught attacker re-blocked after 39 days of abuse (base 1)",
 }
 
 
@@ -95,20 +95,26 @@ def e7():
     if not path.exists():
         return
     s = pd.read_csv(path)
+    s["ratio_leaked_days"] = s.leaked_days / s.base_leaked_days.clip(lower=1)
     order = [v for v in VARIANT_LABELS if v in set(s.variant)]
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.8), sharey=True)
     off = np.linspace(-0.3, 0.3, len(METHODS))
-    for ax, (policy, title) in zip(axes, [("none", "No recovery"), ("adaptive_10pct", "Adaptive policy, 10% target")]):
+    for ax, (policy, title, col_, what) in zip(axes, [("none", "No recovery", "ratio_user_days", "innocent user-days"),
+                                           ("fixed_1", "Fixed expiry 1 day", "ratio_leaked_days", "abuse days left unblocked")]):
         for mi, (m, label, col) in enumerate(METHODS):
             for vi, v in enumerate(order):
                 r = s[(s.variant == v) & (s.method == m) & (s.policy == policy)]
                 if r.empty:
                     continue
-                ax.plot(r.iloc[0]["ratio_user_days"], vi + off[mi], marker="o", color=col, markersize=4,
+                ax.plot(r.iloc[0][col_], vi + off[mi], marker="o", color=col, markersize=4,
                         markeredgecolor="white", markeredgewidth=0.4, label=label if vi == 0 else None)
         ax.axvline(1, color=MUTED, linewidth=0.9)
         ax.set_xscale("log")
-        ax.set_title(f"{title}: innocent user-days vs base")
+        ax.set_xlim(0.15, 2.8)
+        ax.set_title(f"{title}: {what}", fontsize=9)
+        ax.xaxis.set_major_locator(matplotlib.ticker.FixedLocator([0.2, 0.5, 1, 2]))
+        ax.xaxis.set_major_formatter(matplotlib.ticker.FixedFormatter(["0.2", "0.5", "1", "2"]))
+        ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
         ax.set_xlabel("Ratio to the base setting (1 = no change)")
         style(ax)
         for g in range(1, len(order)):

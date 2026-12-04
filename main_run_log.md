@@ -90,3 +90,41 @@ E4 (`realdata/slash24.py`, table `E4_slash24.csv`; 4 hand-worked tests).
   test now says why).
 - Sanity from the first run (seed 1): no recovery blocks the most people; a 1-day expiry frees about 92-97% within 7 days but
   leaks the most abuse; human baseline precision 87.5% (target 90%), logistic 97.3% (target 97.4%).
+
+## Step 5: the runs, tables and figures (4 Dec 2026)
+
+- Main grid: 20 seeds x 5 methods x 16 policy settings, `python main_sim/experiments.py main`; one seed is about 7 s.
+  Per-seed results are saved in `runs_main/main/` so the tables can be rebuilt without re-running.
+  `main_sim/aggregate.py` builds E5/E6 (`E5_E6_summary.csv`, `E5_headline.csv`, `E6_paired_vs_none.csv`, `E5_paired_methods.csv`);
+  intervals are t-intervals over the 20 worlds; comparisons between methods or policies are paired within a world.
+- Results that shaped the write-up (all in `outputs/results_sheet.md`):
+  - No recovery: the cross-check harms about 2.2 times as many user-days as the logistic method at similar recall, because it flags
+    11.8% of shared addresses; 57% of its harm comes from false flags. For the logistic and Huang-style methods 85 to 98% of the harm
+    comes from correct blocks on attacker addresses that an innocent person later shared or inherited, so precision does not measure it.
+  - Recovery: a 1-day expiry takes innocent user-days to about 1% of the no-recovery figure and frees about 96% of blocked people within
+    7 days, with about 5% more abuse days left unblocked (4,841 extra days on average); a 10-day expiry takes them to about 6%.
+    An appeal route alone is slow unless almost everyone appeals: 30% appeal leaves about half the user-days (49% for the logistic method).
+  - Adaptive (10% target) lands at about 14% of the no-recovery figure, between a 10-day and a 30-day fixed expiry.
+- Concern raised while reading E6: early release looks cheap only because a caught attacker is re-blocked after 1 day. Added
+  `detectors.redetect_delay_days` (base 1) and two E7 variants (7 and 39 days).
+- E7 (one change at a time, 20 seeds, 8 policies x 5 methods each): shared-address share 0.008 and 0.032 (mean users per shared
+  address kept constant, so the user share moves), attacker share 2% and 20%, shared attack rate, fixed-line median 30 and 300, shared-error
+  multiplier 0.5 and 2, users sigma 0.6 and 1.4, re-detection 7 and 39 days. 14 variants x 20 seeds, finished.
+- E7 findings (`results_sheet.md`): user-days scale with the attacker share (x0.26-0.72 at 2%, x1.32-1.91 at 20%), the shared-address share
+  (x0.73-0.93 at 0.8%, x1.13-1.50 at 3.2%), the shared attack rate (x1.08-1.53 at 5% and 10%) and the shared-error multiplier (x0.78-1.00 at 0.5,
+  x1.01-1.49 at 2). Recovery policies keep their large cut in every variant. Fixed-line median and users sigma leave user-days unchanged by
+  construction (one person per ordinary address per day); fixed-line median does move users affected (x1.29-1.33 at 30 days, x0.91-0.92 at 300).
+  Slower re-blocking leaves user-days savings intact but makes early release leak more abuse: a 1-day expiry (logistic) leaks +5% extra abuse
+  days at a 1-day re-block, +22% at 7 days, +50% at 39 days; a 10-day expiry +2%, +11%, +35%. The base result "early release is cheap" holds
+  only with fast re-blocking and is reported that way.
+- E8 reuse check (`main_sim/check_reuse.py`): overshoots Ramanathan et al. (limit 9). E8 gap tolerance (`realdata/e8_gap.py`): the 30-day
+  re-offence rate (7.0%) is the same at tolerance 0, 1 and 2; adaptive stays about level with fixed.
+
+## Step 6: results explorer, explainers, README (4 Dec 2026)
+
+- `app/build_app.py` reads the CSVs and writes one self-contained `app/index.html` (no install, no internet, light and dark,
+  every chart also available as a table). Five tabs: cost of recovering early (real data), methods x policies (simulation),
+  adaptive vs fixed, sensitivity and gap tolerance, sources and limits. Checked in headless Chromium (screenshots of tabs 1 to 3).
+- `explainers/` (five short notes), new top-level `README.md`; the prototype README moved to `docs/prototype_readme.md`.
+- `main_assumptions.md` updated with limits 8 to 13 and a list of deviations from the plan.
+- A claim of mine in a draft ("about 4,000 keys") was wrong; the adaptive table has 96 cells. Corrected before commit.

@@ -132,7 +132,37 @@ Ratio of innocent user-days to the base setting, range over the five methods (1.
 
 | Variant | No recovery | Fixed expiry 10 d | Adaptive 10% |
 |---|---|---|---|
-| shared_share_0.008 | 0.71 to 0.93 | 0.73 to 0.98 | 0.72 to 0.95 |
+| attacker_share_0.02 | 0.26 to 0.72 | 0.31 to 0.72 | 0.28 to 0.72 |
+| attacker_share_0.2 | 1.32 to 1.91 | 1.31 to 1.84 | 1.32 to 1.88 |
+| fixed_line_median_days_30 | 1.00 to 1.00 | 1.00 to 1.00 | 1.00 to 1.00 |
+| fixed_line_median_days_300 | 1.00 to 1.00 | 1.00 to 1.00 | 1.00 to 1.00 |
+| redetect_delay_days_39 | 1.00 to 1.00 | 0.85 to 0.93 | 0.94 to 0.97 |
+| redetect_delay_days_7 | 1.00 to 1.00 | 0.93 to 0.96 | 0.96 to 0.98 |
+| shared_attack_rate_0.05 | 1.08 to 1.19 | 1.16 to 1.36 | 1.11 to 1.27 |
+| shared_attack_rate_0.1 | 1.15 to 1.53 | 1.42 to 2.09 | 1.27 to 1.80 |
+| shared_error_multiplier_0.5 | 0.78 to 1.00 | 0.78 to 1.00 | 0.77 to 1.00 |
+| shared_error_multiplier_2.0 | 1.01 to 1.49 | 1.01 to 1.45 | 1.01 to 1.46 |
+| shared_share_0.008 | 0.73 to 0.93 | 0.71 to 0.89 | 0.72 to 0.92 |
+| shared_share_0.032 | 1.13 to 1.50 | 1.24 to 1.51 | 1.17 to 1.50 |
+| users_sigma_0.6 | 1.00 to 1.01 | 1.00 to 1.01 | 1.00 to 1.01 |
+| users_sigma_1.4 | 0.98 to 1.00 | 0.98 to 0.99 | 0.98 to 1.00 |
+
+The fixed-line and user-spread variants show no change in user-days by construction: an ordinary address always has exactly one person on it each day, so how often it changes hands does not change the number of person-days blocked. It does change how many different people are affected. Ratio of innocent users affected to the base setting, no recovery, range over the five methods:
+
+| Variant | Users affected, no recovery |
+|---|---|
+| fixed_line_median_days_30 | 1.29 to 1.33 |
+| fixed_line_median_days_300 | 0.91 to 0.92 |
+| users_sigma_0.6 | 1.00 to 1.00 |
+| users_sigma_1.4 | 1.00 to 1.00 |
+
+How cheap early release is when a caught attacker is re-blocked more slowly (logistic method; mean over 20 worlds; leaked days = abuse days on an unblocked address, as a share of the no-recovery figure in the same world setting):
+
+| Re-block after | Fixed 1 d: user-days vs none | Fixed 1 d: extra leaked days | Fixed 10 d: user-days vs none | Fixed 10 d: extra leaked days |
+|---|---|---|---|---|
+| 1 day (base) | 1.0% | +5% | 6.2% | +2% |
+| 7 days | 0.8% | +22% | 5.7% | +11% |
+| 39 days | 0.6% | +50% | 5.3% | +35% |
 
 ## E8: do results survive other gap tolerances? (`E8_gap_tolerance.csv`, real data)
 

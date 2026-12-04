@@ -134,6 +134,30 @@ def sheet():
                 row.append(f"{r.min():.2f} to {r.max():.2f}" if len(r) else "n/a")
             rows.append(row)
         L.append(table(["Variant", "No recovery", "Fixed expiry 10 d", "Adaptive 10%"], rows))
+        L.append("\nThe fixed-line and user-spread variants show no change in user-days by construction: an ordinary address always has exactly one person on it each day, so how often it changes hands does not change the number of person-days blocked. It does change how many different people are affected. Ratio of innocent users affected to the base setting, no recovery, range over the five methods:\n")
+        rows = []
+        for v in ("fixed_line_median_days_30", "fixed_line_median_days_300", "users_sigma_0.6", "users_sigma_1.4"):
+            r = e7[(e7.variant == v) & (e7.policy == "none")].ratio_users_affected
+            if len(r):
+                rows.append([v, f"{r.min():.2f} to {r.max():.2f}"])
+        L.append(table(["Variant", "Users affected, no recovery"], rows))
+        L.append("\nHow cheap early release is when a caught attacker is re-blocked more slowly (logistic method; mean over 20 worlds; leaked days = abuse days on an unblocked address, as a share of the no-recovery figure in the same world setting):\n")
+        base_b = e7[e7.variant.str.startswith("redetect")].copy()
+        rows = []
+        for label, v in (("1 day (base)", None), ("7 days", "redetect_delay_days_7"), ("39 days", "redetect_delay_days_39")):
+            row = [label]
+            for p_ in ("fixed_1", "fixed_10"):
+                if v is None:
+                    x = base_b[(base_b.variant == "redetect_delay_days_7") & (base_b.method == "logistic") & (base_b.policy == p_)].iloc[0]
+                    n = base_b[(base_b.variant == "redetect_delay_days_7") & (base_b.method == "logistic") & (base_b.policy == "none")].iloc[0]
+                    ud, lk, ud0, lk0 = x.base_user_days, x.base_leaked_days, n.base_user_days, n.base_leaked_days
+                else:
+                    x = base_b[(base_b.variant == v) & (base_b.method == "logistic") & (base_b.policy == p_)].iloc[0]
+                    n = base_b[(base_b.variant == v) & (base_b.method == "logistic") & (base_b.policy == "none")].iloc[0]
+                    ud, lk, ud0, lk0 = x.user_days, x.leaked_days, n.user_days, n.leaked_days
+                row += [pct(ud / ud0, 1), f"+{(lk / lk0 - 1) * 100:.0f}%"]
+            rows.append(row)
+        L.append(table(["Re-block after", "Fixed 1 d: user-days vs none", "Fixed 1 d: extra leaked days", "Fixed 10 d: user-days vs none", "Fixed 10 d: extra leaked days"], rows))
 
     gp = T / "E8_gap_tolerance.csv"
     if gp.exists():

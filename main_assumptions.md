@@ -92,3 +92,16 @@ Every value in `config/main.yaml` is listed here with where it comes from. Three
 5. The 10% attacker share is for statistical power, not realism.
 6. Hsu et al. 2026 is a preprint.
 7. Our earlier prototype is kept in this repo for transparency (see README); the main simulation does not depend on its code.
+8. The cheapness of early release (E6) depends on how fast a caught attacker is re-blocked. Our base value is 1 day (the lists are daily); E7 re-runs with 7 and 39 days.
+9. Our simulated address reuse overshoots Ramanathan et al. 2020: 14% of shared addresses carry more than 78 users and the most crowded blocked address has 244 innocent people on it, and single blocks last up to a year with no recovery (`E8_reuse_check.csv`). Their figures are maxima over 151 real lists, so this is a difference of scale, not a test; absolute counts of people should not be quoted as real.
+10. The /24 rule is measured on the real lists only (E4). In the simulated world it is left out, because 10% attackers puts attackers in every /24.
+11. A rule that learns per address (adaptive) was no better than one well-chosen fixed rule on the real data (E3: between 5% worse and 11% better, depending on split and target). We report that result as it is. Re-offence targets were missed by up to about 2 points on test years.
+12. "No recovery" is read as a block that is never lifted, the worst case; a policy that lifted blocks once the attacker left would already be a recovery rule.
+13. The 365-day window cuts attackers' replayed histories, so simulated attackers return slightly less often than real ones (`world_checks.csv`).
+
+## Deviations from the plan (stated so nobody finds them later)
+
+- Adaptive policy: a key with fewer than 300 training releases borrows a coarser key's answer (plan: 500, groups 0, 1 to 3, 4 or more). The key is network type x episodes so far (1 to 4) x last episode length (six buckets) = 96 cells. The 300 was our choice and was not tuned; nothing was tuned on the test years.
+- /24 rule left out of the simulated grid (see limit 10); present in E4.
+- Re-detection delay of 1 day is a base assumption we added after noticing early release looked cheap; E7 tests 7 and 39 days.
+- Seeds stayed at 20; the full grid takes about 5 minutes.

@@ -10,7 +10,7 @@ The numbers behind it are in `outputs/results_sheet.md`, and plain-language note
 
 None of the 19 papers we kept tests how to *free* an IP address that was blocked wrongly. This project does, in two layers:
 
-1. **Real data (E1 to E4, E8).** Four years of public daily abuse lists (about 6.5 million listing episodes). How long do
+1. **Real data (E1 to E4, E8).** Four years of public daily abuse lists (about 6.3 million listing episodes). How long do
    addresses stay abusive, how often do they come back, what does each release rule cost, can a rule that learns from history
    beat a single fixed rule, and what does the /24 rule do?
 2. **A simulated world (E5 to E8).** 100,000 addresses over 365 days with innocent users, shared addresses (campus, office, mobile
@@ -26,11 +26,13 @@ their check status and the limits we state.
 - Recovering early has a price on real data: lifting a block after 1 quiet day sees 57% of released addresses listed again
   within 30 days; after 30 quiet days, 7%, at about 15 days blocked after each episode.
 - A rule that learns per address (network type, earlier episodes, last episode length) is only about as good as one well-chosen
-  fixed rule (between 6% worse and 11% better; roughly equal).
+  fixed rule (between 5% worse and 11% better; roughly equal).
 - With no recovery, a method with very few false alarms still harms many innocent users, because correct blocks outlive the
   attacker (the next person on the address, or the other users of a shared address).
-- Short fixed expiries free almost everyone quickly and cost little extra unblocked abuse in the base simulation; how little depends on how fast a
-  caught attacker is re-blocked (tested in E7).
+- A 1-day expiry cuts innocent user-days to about 1% of the no-recovery figure and frees about 96% of blocked people within 7 days,
+  at the price of about 5% more abuse days left unblocked; a 10-day expiry cuts them to about 6%. How cheap this is depends on how fast a
+  caught attacker is re-blocked: for a 1-day expiry (logistic method) the extra abuse left unblocked is +5% if re-blocked after 1 day, +22% after 7 and
+  +50% after 39 (E7).
 - Our simulated address reuse overshoots Ramanathan et al.'s maxima (stated as a limit).
 
 ## Use it on your machine

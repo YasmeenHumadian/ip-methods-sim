@@ -24,13 +24,13 @@ POLICIES = [("none", "No recovery (block never lifts)"), ("fixed_1", "Fixed expi
             ("appeal_60pct", "Appeal, 60% appeal"), ("adaptive_5pct", "Adaptive, 5% target"), ("adaptive_10pct", "Adaptive, 10% target"),
             ("adaptive_20pct", "Adaptive, 20% target")]
 VARIANTS = {
-    "shared_share_0.008": "Shared addresses 0.8% (base 1.6%)", "shared_share_0.032": "Shared addresses 3.2%",
-    "attacker_share_0.02": "Attackers on 2% of other addresses (base 10%)", "attacker_share_0.2": "Attackers on 20%",
-    "shared_attack_rate_0.05": "Attacker on 5% of shared addresses (base 2%)", "shared_attack_rate_0.1": "Attacker on 10%",
-    "fixed_line_median_days_30": "Fixed lines change hands every 30 days (base 100)", "fixed_line_median_days_300": "Every 300 days",
-    "shared_error_multiplier_0.5": "Shared-address error x0.5 (base x1)", "shared_error_multiplier_2.0": "Shared-address error x2",
-    "users_sigma_0.6": "Lighter tail of users per shared address", "users_sigma_1.4": "Heavier tail",
-    "redetect_delay_days_7": "Caught attacker re-blocked after 7 days of abuse (base 1)", "redetect_delay_days_39": "Re-blocked only after 39 days"}
+    "shared_share_0.008": "Shared addresses 0.8% (base 1.6%)", "shared_share_0.032": "Shared addresses 3.2% (base 1.6%)",
+    "attacker_share_0.02": "Attackers on 2% of other addresses (base 10%)", "attacker_share_0.2": "Attackers on 20% of other addresses (base 10%)",
+    "shared_attack_rate_0.05": "Attacker on 5% of shared addresses (base 2%)", "shared_attack_rate_0.1": "Attacker on 10% of shared addresses (base 2%)",
+    "fixed_line_median_days_30": "Fixed lines change hands every 30 days (base 100)", "fixed_line_median_days_300": "Fixed lines change hands every 300 days (base 100)",
+    "shared_error_multiplier_0.5": "Shared-address error x0.5 (base x1)", "shared_error_multiplier_2.0": "Shared-address error x2 (base x1)",
+    "users_sigma_0.6": "Lighter tail of users per shared address (base sigma 1.0)", "users_sigma_1.4": "Heavier tail of users per shared address (base sigma 1.0)",
+    "redetect_delay_days_7": "Caught attacker re-blocked after 7 days of abuse (base 1)", "redetect_delay_days_39": "Caught attacker re-blocked after 39 days of abuse (base 1)"}
 
 
 def rows(df):
@@ -61,7 +61,7 @@ def build():
         "e3": rows(e3[(e3.D == 1) & (e3.network_type == "all")][["split", "target", "policy", "N", "over_per_episode", "reoffence_30d"]]),
         "e3curve": rows(e3c[e3c.D == 1][["split", "N", "over_per_episode", "reoffence_30d"]]),
         "e4": rows(e4), "e5": rows(s[keep]),
-        "e7": rows(e7[["variant", "method", "policy", "ratio_user_days", "ratio_users_affected"]]) if len(e7) else [],
+        "e7": rows(e7.assign(ratio_leaked_days=e7.leaked_days / e7.base_leaked_days.clip(lower=1))[["variant", "method", "policy", "ratio_user_days", "ratio_users_affected", "ratio_leaked_days"]]) if len(e7) else [],
         "e8": rows(e8),
     }
     html = (Path(__file__).parent / "template.html").read_text(encoding="utf-8")

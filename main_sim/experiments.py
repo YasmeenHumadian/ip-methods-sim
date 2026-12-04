@@ -77,7 +77,7 @@ def run_grid(cfg, seeds, inputs, out_dir, policy_names=None):
         print(f"{out_dir.name} seed {s} {time.time() - t:.1f}s", flush=True)
 
 
-def main(which):
+def main(which, only=None):
     cfg = load_config()
     inputs = load_inputs(cfg)
     seeds = list(range(1, cfg["run"]["n_seeds"] + 1))
@@ -86,10 +86,12 @@ def main(which):
     elif which == "sens":
         s_seeds = list(range(1, cfg["sensitivity"]["seeds"] + 1))
         for name, c in variants(cfg):
+            if only and only not in name:
+                continue
             run_grid(c, s_seeds, inputs, OUT / f"sens_{name}", cfg["sensitivity"]["policies"])
     else:
-        raise SystemExit("usage: experiments.py main|sens")
+        raise SystemExit("usage: experiments.py main | sens [part of a variant name]")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
