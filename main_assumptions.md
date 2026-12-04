@@ -50,6 +50,15 @@ Every value in `config/main.yaml` is listed here with where it comes from. Three
 | Decay and probation policies, adaptive policy | our own designs | None of the 19 papers tests a recovery rule; that is the gap this simulation fills. |
 | Fixed expiries 30 and 90 days | our choice | Spread beyond the 1 and 10 days seen in Feal et al. |
 | Return window | 30 days | Our choice. The test window ends a month before the last list, so returns within 30 days can still be seen. |
+| Detection delay D (days from the start of abuse to the block) | 1 (E2 and E3 also 7 and 39) | The lists are daily; no paper gives D for this setting. 39 is about BlackEye's 39.4 days for its system. |
+| Release rules used in E2 and E3 | family A: block N days after the block starts, renewed by each new listing; family B: block while listed plus N quiet days | Our definitions of two simple rules. Over-blocked days are days blocked while the address is not on the list, an upper bound on harm to an innocent user. |
+| Re-offence after release | listed again within 30 days of the release; only releases with 30 days of later data count | Our definition. A larger N also absorbs early returners into the same block, so they stop counting as re-offences; the fixed and adaptive rules are scored the same way. |
+| Adaptive policy: key | network type x episodes so far (capped at 4) x length of the episode that just ended (1, 2, 3-4, 5-9, 10-19, 20+ days) | Our design. Everything in the key is known when the episode ends. |
+| Adaptive policy: how N is learned | variant 1: smallest N for which each key's training re-offence rate meets the target (5/10/20%); variant 2 ("cost balanced"): the N per key that minimises over-blocked days while the overall training rate equals the target (multiplier found on training data only) | Our design. Variant 2 was added after variant 1 gave almost no gain over a single fixed N; both are reported, in both splits. |
+| Adaptive policy: small keys | a key with fewer than 300 training releases borrows the answer of a coarser key (type x episodes, then type, then all) | Our choice to stop noisy keys; 300 was not tuned. |
+| Adaptive policy: N grid | 0 to 30 by 1, 32 to 60 by 2, 65 to 120 by 5, 130 to 365 by 15, and 365 | Our choice for run time. |
+| Adaptive policy: training and test years | train 2 Nov 2022 to 1 Dec 2025, test 2 Dec 2025 to 1 Nov 2026; repeat: train to 1 Dec 2024, test 2 Dec 2024 to 1 Dec 2025 | Our design; the second split shows the result is not one lucky year. Training never uses a day after its end (a test in `tests/test_realdata_adaptive.py` changes the future and checks the table does not move). |
+| /24 rule measures (E4) | space ratio = 256 x /24-days with at least N listed addresses / listed address-days; "already blocked" = the /24 had at least N listed addresses the day before a new address's first listing | Our way of measuring the two quantities Likhomanov & Poliukh report. Counts address space, not users. |
 
 ## Limits we state in the paper
 

@@ -33,3 +33,27 @@ One entry per run or check: date, what, settings, result. Newest at the bottom.
   (gap tolerance 1); it is not a finding.
 - Over-blocked days are days blocked while the address is not listed, so they are an upper bound on harm to a
   real innocent user: the list holds worst offenders, not innocent users.
+
+## Step 2b: E3 adaptive release rule, E4 /24 rule (4 Dec 2026)
+
+E3 (`realdata/adaptive.py`, `figures_e3.py`; tables `E3_adaptive_vs_fixed.csv`, `E3_adaptive_table.csv`,
+`E3_fixed_curve_on_test.csv`; figure `E3_adaptive_vs_fixed.png`). Trained on days up to the split date only,
+tested on later days, two splits, detection delay 1 and 7.
+- Result: the adaptive rule is about as good as one fixed N. Against the fixed-N curve at the same re-offence
+  rate, over-blocked days change by -6% to +11% (about 0 to 3% on the main split, 5 to 10% on the earlier year).
+  This is a weak result for "adapt per address", and the paper should say so.
+- What the table learned: N grows with episodes so far (about 14 days for a first episode, 40 to 50 for a 4th or later,
+  target 10%); the length of the last episode adds little and is noisy.
+- Re-offence targets set on training years were missed on the test years by up to 2 points (earlier year, 5%
+  target gave 5.6% to 7.3%): re-offence drifts between years.
+- Variant 1 ("each key meets the target") was first; variant 2 ("cost balanced") was added because equal rates per key
+  are not the cheapest way to reach an overall rate. Both are reported; neither was chosen by looking at the test years.
+- Bug caught while testing: I had transposed the grouped tallies in variant 2 (the unit test failed); fixed before any result was kept.
+
+E4 (`realdata/slash24.py`, table `E4_slash24.csv`; 4 hand-worked tests).
+- Space ratio at N = 1 (block the /24 of every listed address): 102x in the test window, 130x after the first
+  year, 141x over all days; paper: about 150x. At N = 10: 2.2x to 3.1x; at N = 15: 1.4x to 2.0x.
+- New addresses whose /24 was already blocked the day before: 33 to 39% at N = 1, 10 to 11% at N = 10, 7 to 8% at N = 15.
+- New addresses from /24s with no earlier listing: 27% (test window and after the first year); paper: 50.3%.
+  Our lists start in Nov 2022 and hold the worst offenders only, so "never listed before" means "not in 3 years of
+  these lists"; the all-days figure (32.5%) is inflated by day 0, when every listed address counts as new.

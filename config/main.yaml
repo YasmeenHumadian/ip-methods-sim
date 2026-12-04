@@ -18,6 +18,10 @@ real_data:
   gap_tolerance_base: 1        # (assumption) an address missing for <= this many days is the same episode
   gap_tolerance_check: [0, 2]  # E8 repeats the real-data results at these
   return_window_days: 30       # "returned" means listed again within this many days of release
+  second_split:                # (our design) E3 repeated on an earlier year to show the result is not one lucky year
+    train_end: 2024-12-01
+    test_start: 2024-12-02
+    test_end: 2025-12-01
 
 world:
   n_addresses: 100000          # (assumption) chosen for run time and statistical power

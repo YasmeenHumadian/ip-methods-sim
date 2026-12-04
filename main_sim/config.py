@@ -36,6 +36,12 @@ def check_config(cfg):
     if not first < train_end < test_start <= test_end:
         raise ValueError("real_data dates must run first_day < train_end < test_start <= test_end "
                          "so the adaptive policy is never tested on days it trained on")
+    ss = rd["second_split"]
+    for name in ("train_end", "test_start", "test_end"):
+        if not isinstance(ss[name], date):
+            raise ValueError(f"real_data.second_split.{name} must be a date, got {ss[name]!r}")
+    if not first < ss["train_end"] < ss["test_start"] <= ss["test_end"]:
+        raise ValueError("real_data.second_split dates must run first_day < train_end < test_start <= test_end")
     if rd["gap_tolerance_base"] < 0 or any(g < 0 for g in rd["gap_tolerance_check"]):
         raise ValueError("real_data gap tolerances must be 0 or more")
 
