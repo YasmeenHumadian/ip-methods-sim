@@ -1,0 +1,6 @@
+network_type,addresses,completed_episodes,median_days,p90_days,share_30_days_or_more,episodes_per_address,share_addresses_2plus_episodes,returned_within_30d_after_any_episode,returned_within_30d_after_first_episode
+all,2436179,6306583,3.0,20.0,0.06678,2.59806,0.42815,0.55679,0.36797
+home_isp,1114661,2797274,3.0,16.0,0.05108,2.51297,0.37729,0.53423,0.30608
+mobile,72465,230236,4.0,26.0,0.08748,3.18246,0.43134,0.64435,0.39594
+cloud,809530,1949535,4.0,22.0,0.07544,2.42064,0.45436,0.53555,0.40207
+other,439523,1329538,4.0,25.0,0.08354,3.04427,0.50836,0.62034,0.45875
