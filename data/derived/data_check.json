@@ -1,0 +1,72 @@
+{
+  "info": {
+    "first": "2022-11-02",
+    "last": "2026-12-01",
+    "n_days": 1491,
+    "carried_forward": [
+      "2022-11-10"
+    ],
+    "n_addresses": 2508785
+  },
+  "seconds": 96,
+  "gap_0": {
+    "episodes_total": 10542913,
+    "episodes_completed": 10459245,
+    "episodes_still_open_or_censored": 83668,
+    "addresses": 2508785,
+    "addresses_with_2plus_episodes": 1467216,
+    "share_addresses_with_2plus_episodes": 0.5848,
+    "length_quantiles_completed": {
+      "q10": 1,
+      "q25": 1,
+      "q50": 2,
+      "q75": 5,
+      "q90": 11,
+      "q99": 81
+    },
+    "share_completed_1_day": 0.4116,
+    "share_completed_7_days_or_less": 0.8476,
+    "share_completed_30_days_or_more": 0.0343,
+    "file_mb": 38.9
+  },
+  "gap_1": {
+    "episodes_total": 6540361,
+    "episodes_completed": 6447332,
+    "episodes_still_open_or_censored": 93029,
+    "addresses": 2508785,
+    "addresses_with_2plus_episodes": 1074803,
+    "share_addresses_with_2plus_episodes": 0.4284,
+    "length_quantiles_completed": {
+      "q10": 1,
+      "q25": 2,
+      "q50": 3,
+      "q75": 8,
+      "q90": 20,
+      "q99": 131
+    },
+    "share_completed_1_day": 0.2092,
+    "share_completed_7_days_or_less": 0.7264,
+    "share_completed_30_days_or_more": 0.0653,
+    "file_mb": 30.0
+  },
+  "gap_2": {
+    "episodes_total": 5509135,
+    "episodes_completed": 5409034,
+    "episodes_still_open_or_censored": 100101,
+    "addresses": 2508785,
+    "addresses_with_2plus_episodes": 980042,
+    "share_addresses_with_2plus_episodes": 0.3906,
+    "length_quantiles_completed": {
+      "q10": 1,
+      "q25": 2,
+      "q50": 4,
+      "q75": 10,
+      "q90": 25,
+      "q99": 161
+    },
+    "share_completed_1_day": 0.1864,
+    "share_completed_7_days_or_less": 0.6753,
+    "share_completed_30_days_or_more": 0.0835,
+    "file_mb": 26.8
+  }
+}

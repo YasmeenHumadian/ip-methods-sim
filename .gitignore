@@ -5,3 +5,5 @@ __pycache__/
 runs/*.csv
 data/raw/
 runs_main/
+data/derived/episodes_g0.npz
+data/derived/episodes_g2.npz

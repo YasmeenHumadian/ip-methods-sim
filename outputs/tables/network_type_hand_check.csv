@@ -1,0 +1,147 @@
+addresses_in_sample,asn,organisation,rule_label,hand_label
+36,AS4134,CHINANET-BACKBONE,home_isp,home_isp
+22,AS14061,"DigitalOcean, LLC",cloud,cloud
+18,AS9829,National Internet Backbone,home_isp,home_isp
+18,AS396982,Google LLC,cloud,cloud
+12,AS4837,CHINA UNICOM China169 Backbone,home_isp,home_isp
+7,AS8075,Microsoft Corporation,cloud,cloud
+6,AS4766,Korea Telecom,home_isp,home_isp
+6,AS3462,Data Communication Business Group,home_isp,home_isp
+6,AS51167,Contabo GmbH,cloud,cloud
+4,AS45102,"Alibaba (US) Technology Co., Ltd.",cloud,cloud
+4,AS37963,"Hangzhou Alibaba Advertising Co.,Ltd.",cloud,cloud
+3,AS63949,Akamai Connected Cloud,cloud,cloud
+3,AS16276,OVH SAS,cloud,cloud
+3,AS4788,TM TECHNOLOGY SERVICES SDN. BHD.,other,home_isp
+3,AS24940,Hetzner Online GmbH,cloud,cloud
+3,AS14618,"Amazon.com, Inc.",cloud,cloud
+3,AS7552,Viettel Group,home_isp,home_isp
+2,-,-,other,unsure
+2,AS210644,AEZA INTERNATIONAL LTD,other,cloud
+2,AS8560,IONOS SE,cloud,cloud
+2,AS2856,British Telecommunications PLC,home_isp,home_isp
+2,AS7029,Windstream Communications LLC,home_isp,home_isp
+2,AS4760,HKT Limited,other,home_isp
+2,AS16509,"Amazon.com, Inc.",cloud,cloud
+2,AS4713,"NTT DOCOMO BUSINESS,Inc.",mobile,home_isp
+2,AS27747,Telecentro S.A.,other,home_isp
+2,AS17816,China Unicom IP network China169 Guangdong province,home_isp,home_isp
+2,AS45899,VNPT Corp,home_isp,home_isp
+2,AS24086,Viettel Corporation,home_isp,home_isp
+2,AS36903,Office National des Postes et Telecommunications ONPT (Maroc Telecom) / IAM,home_isp,home_isp
+2,AS56041,China Mobile communications corporation,mobile,unsure
+1,AS53006,ALGAR TELECOM S/A,home_isp,home_isp
+1,AS5384,Emirates Internet,home_isp,home_isp
+1,AS271951,"4 EVER PLUG,C.A.",other,unsure
+1,AS9121,Turk Telekomunikasyon Anonim Sirketi,home_isp,home_isp
+1,AS28218,Tv Cabo de Presidente Venceslau S/S Ltda. EPP,other,home_isp
+1,AS21570,Accelerated Connections Inc.,other,unsure
+1,AS17310,"Point Broadband Fiber Holding, LLC",home_isp,home_isp
+1,AS32097,"WholeSale Internet, Inc.",home_isp,cloud
+1,AS31898,Oracle Corporation,cloud,cloud
+1,AS206092,F.N.S. HOLDINGS LIMITED,cloud,cloud
+1,AS270439,D S CUPERTINO SERVICOS DE HOSPEDAGEM NA INTERNET,home_isp,cloud
+1,AS29405,VNET a.s.,other,unsure
+1,AS52780,MAP Piumhi Ltda - ME,other,unsure
+1,AS9506,Singtel Fibre Broadband,home_isp,home_isp
+1,AS9930,TTNET-MY,other,home_isp
+1,AS23969,TOT Public Company Limited,home_isp,home_isp
+1,AS41575,Intercity Ltd.,other,unsure
+1,AS3352,TELEFONICA DE ESPANA S.A.U.,home_isp,home_isp
+1,AS42961,Mobile Telecommunications Company K.S.C.P.,mobile,mobile
+1,AS50439,City Telephone Network Ltd.,home_isp,home_isp
+1,AS8193,"""Uzbektelekom"" Joint Stock Company",home_isp,home_isp
+1,AS3320,Deutsche Telekom AG,home_isp,home_isp
+1,AS3255,UARNet-Eksintech,other,unsure
+1,AS8767,M-net Telekommunikations GmbH,home_isp,home_isp
+1,AS198610,Beget LLC,other,cloud
+1,AS63859,PT. Eka Mas Republik,other,home_isp
+1,AS22773,Cox Communications Inc.,home_isp,home_isp
+1,AS52724,Adriano Telecomunicacoes Ltda Me,home_isp,home_isp
+1,AS45090,Shenzhen Tencent Computer Systems Company Limited,cloud,cloud
+1,AS4812,China Telecom (Group),home_isp,home_isp
+1,AS22612,"Namecheap, Inc.",cloud,cloud
+1,AS209847,WorkTitans B.V.,other,unsure
+1,AS135917,Cong ty TNHH Web Panda,other,cloud
+1,AS5650,"Frontier Communications of America, Inc.",home_isp,home_isp
+1,AS132203,"Tencent Building, Kejizhongyi Avenue",cloud,cloud
+1,AS16223,"MAXNET TELECOM, LTD",home_isp,home_isp
+1,AS4694,IDC Frontier Inc.,other,cloud
+1,AS50257,JV A-Mobile Ltd.,mobile,mobile
+1,AS59162,U.P. COMMUNICATION SERVICES PVT LTD,home_isp,home_isp
+1,AS8866,Vivacom Bulgaria EAD,other,unsure
+1,AS138890,PT Acehlink Media,other,home_isp
+1,AS9299,Philippine Long Distance Telephone Company,home_isp,home_isp
+1,AS135761,Userlinks Netcom Pvt. Ltd.,other,home_isp
+1,AS8220,COLT Technology Services Group Limited,other,unsure
+1,AS135377,UCLOUD INFORMATION TECHNOLOGY (HK) LIMITED,cloud,cloud
+1,AS271253,LINK BRASIL TELECOMUNICACOES LTDA,home_isp,home_isp
+1,AS199995,Omega Telecom LLC,home_isp,home_isp
+1,AS141739,China Telecom,home_isp,home_isp
+1,AS52398,Digicel Suriname NV,other,unsure
+1,AS399629,BL Networks,home_isp,unsure
+1,AS14593,Space Exploration Technologies Corporation,other,home_isp
+1,AS37153,Xneelo (Pty) Ltd,other,cloud
+1,AS906,DMIT Cloud Services,cloud,cloud
+1,AS12389,PJSC Rostelecom,home_isp,home_isp
+1,AS29182,JSC IOT,other,unsure
+1,AS205219,WISP.ONE S.R.L.,other,home_isp
+1,AS265980,FTTH TELECOM,home_isp,home_isp
+1,AS3356,"Level 3 Parent, LLC",other,other
+1,AS41786,"JSC ""ER-Telecom Holding""",home_isp,home_isp
+1,AS16135,Turkcell A.S.,mobile,mobile
+1,AS64236,"UnReal Servers, LLC",cloud,cloud
+1,AS3269,Telecom Italia S.p.A.,home_isp,home_isp
+1,AS46606,Unified Layer,other,cloud
+1,AS10796,Charter Communications Inc,home_isp,home_isp
+1,AS262444,XTURBO PROVEDOR DE INTERNET LTDA,home_isp,home_isp
+1,AS203380,DA International Group Ltd.,other,unsure
+1,AS49581,Ferdinand Zink trading as Tube-Hosting,cloud,cloud
+1,AS9808,"China Mobile Communications Group Co., Ltd.",mobile,unsure
+1,AS44034,Hi3G Access AB,other,mobile
+1,AS150436,Byteplus Pte. Ltd.,other,cloud
+1,AS8452,TE-AS,other,home_isp
+1,AS8052,Charter Communications Inc,home_isp,home_isp
+1,AS8732,JSC Comcor,other,home_isp
+1,AS54801,Zillion Network Inc.,home_isp,unsure
+1,AS10013,"FreeBit Co.,Ltd.",other,home_isp
+1,AS8151,UNINET,home_isp,home_isp
+1,AS37457,Telkom SA Ltd.,other,unsure
+1,AS45543,SaiGon Tourist cable Televition Company,home_isp,home_isp
+1,AS51155,Citylink Telecom Sp. z o.o.,home_isp,home_isp
+1,AS50648,PE UAinet,other,home_isp
+1,AS20115,Charter Communications LLC,home_isp,home_isp
+1,AS23688,Link3 Technologies Ltd.,other,home_isp
+1,AS23724,"IDC, China Telecommunications Corporation",home_isp,cloud
+1,AS23201,Telecel S.A.,other,mobile
+1,AS263908,VICONTEC TECNOLOGIA INTERNET E REDES LTDA,home_isp,home_isp
+1,AS209132,Alviva Holding Limited,other,unsure
+1,AS57354,SYSTEMA Ltd,other,unsure
+1,AS207416,NekoByte Limited,other,unsure
+1,AS9541,Cyber Internet Services (Pvt) Ltd.,home_isp,home_isp
+1,AS60077,Asre Dadeha Asiatech,other,cloud
+1,AS2516,KDDI CORPORATION,home_isp,home_isp
+1,AS4808,China Unicom Beijing Province Network,home_isp,home_isp
+1,AS5617,Orange Polska Spolka Akcyjna,home_isp,home_isp
+1,AS141004,QTIME BUSINESSES PRIVATE LIMITED,other,unsure
+1,AS211298,Driftnet Ltd,other,other
+1,AS42007,Perviy TSOD LLC,other,cloud
+1,AS2514,"NTT PC Communications, Inc.",home_isp,home_isp
+1,AS216472,High Speed For Internet Services L.L.C,home_isp,home_isp
+1,AS48090,TECHOFF SRV LIMITED,other,cloud
+1,AS9919,"New Century InfoComm Tech Co., Ltd.",other,home_isp
+1,AS135735,Vilite Multimedia Private Limited,other,unsure
+1,AS62610,Zenlayer Inc,cloud,cloud
+1,AS7679,"QTnet,Inc.",other,home_isp
+1,AS202448,MVPS LTD,other,cloud
+1,AS11351,Charter Communications Inc,home_isp,home_isp
+1,AS979,NetLab Global,other,unsure
+1,AS26496,"GoDaddy.com, LLC",cloud,cloud
+1,AS2518,BIGLOBE Inc.,other,home_isp
+1,AS3209,Vodafone GmbH,mobile,unsure
+1,AS19318,"Interserver, Inc",other,cloud
+1,AS7922,"Comcast Cable Communications, LLC",home_isp,home_isp
+1,AS197937,Mizban Dadeh Roham Co,other,cloud
+1,AS44592,SkyLink Data Center BV,cloud,cloud
+1,AS32867,Long Lines Internet,home_isp,home_isp
+1,AS57396,Aliev Magomed Kadievich,other,other

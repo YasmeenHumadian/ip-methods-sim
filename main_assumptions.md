@@ -32,7 +32,7 @@ Every value in `config/main.yaml` is listed here with where it comes from. Three
 | What | Value | Where from |
 |---|---|---|
 | Daily lists | 1,490 days, 2 Nov 2022 to 1 Dec 2026, one day missing | public AbuseIPDB-based daily lists (borestad/blocklist-abuseipdb) |
-| Network type of each address | home ISP, mobile, cloud or other | country, ASN and organisation in the same repo, classified by organisation keywords with a hand-checked error rate (done in Step 1) |
+| Network type of each address | home ISP, mobile, cloud or other | country, ASN and organisation in the same repo, classified by organisation keywords. Hand check on 300 random addresses (judged by Claude from general knowledge, `outputs/tables/network_type_hand_check.csv`): rules disagreed on 15.8% of the 273 judged cases, 23.3% if all 27 unsure cases are counted as wrong. Most misses are small foreign ISPs and hosting firms labelled "other". |
 | How long attackers stay and when they return | resampled from real episodes by network type | `data/derived/` |
 
 ## Our assumptions
