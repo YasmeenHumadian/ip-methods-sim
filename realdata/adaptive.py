@@ -273,5 +273,38 @@ def main():
                   f'leak={r["leaked_per_episode"]:.3f} back={r["reoffence_30d"]:.4f}')
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] == "learn"):
     main()
+
+
+def learn_tables(path=None):
+    """Learn the cost-balanced adaptive table (main split, detection delay 1) for each target and save it for the
+    simulation. Also saves the all-addresses N, which the simulation uses where the key is undefined (a block
+    with no abuse yet, or a whole /24)."""
+    from realdata.e1_e2 import load
+    cfg, table_ep, types, first, last_day, _ = load(1)
+    rd = cfg["real_data"]
+    targets = cfg["recovery"]["adaptive"]["reoffence_targets"]
+    tr_end = day_index(first, rd["train_end"])
+    s_all = table_ep["start"].astype(np.int32)
+    P_tr = prepare(table_ep, tr_end, tr_end)
+    valid, back, over = train_tallies(P_tr, types[s_all <= tr_end], 1)
+    tabs, glob, rates = [], [], []
+    for target in targets:
+        tab, _lev, rate, _lam = build_table_cost_balanced(valid, back, over, target)
+        tabs.append(tab)
+        glob.append(build_table(valid, back, target)[2])
+        rates.append(rate)
+    path = Path(path or ROOT / "data" / "derived" / "adaptive_tables.npz")
+    np.savez(path, targets=np.array(targets), tables=np.array(tabs), global_n=np.array(glob),
+             training_rate=np.array(rates), train_end=str(rd["train_end"]))
+    return path
+
+
+def load_tables(path=None):
+    z = np.load(Path(path or ROOT / "data" / "derived" / "adaptive_tables.npz"))
+    return {"targets": z["targets"], "tables": z["tables"], "global_n": z["global_n"].astype(int)}
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "learn":
+    print("saved", learn_tables())

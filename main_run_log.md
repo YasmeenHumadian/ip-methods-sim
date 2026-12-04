@@ -72,3 +72,21 @@ E4 (`realdata/slash24.py`, table `E4_slash24.csv`; 4 hand-worked tests).
 - Test strategy: counts and shares exact; every address's occupant spells tile the year around the attacker's stay with
   no overlap; spells on shared addresses carry the pool minus any attacker; attackers replay a hand-made history exactly;
   reassignment gaps follow the stated exponential (checked at medians 1, 1.5 and 100).
+
+## Step 4: detection methods, recovery policies, scoring (4 Dec 2026)
+
+- `main_sim/detectors.py`, `recovery.py`, `score.py`, `run.py`; tests `test_main_recovery.py` (15, hand-worked day by day),
+  `test_main_score.py` (3, every metric by hand), `test_main_detectors.py`, `test_main_run.py` (orderings that must hold).
+- Adaptive tables for the simulation: `python realdata/adaptive.py learn` writes `data/derived/adaptive_tables.npz`
+  (cost-balanced, main split, D = 1, targets 5/10/20%).
+- Grid: 5 methods (human, cross-check, logistic, Huang-style at two operating points) x 16 policy settings
+  (none; fixed 1, 10, 30, 90; decay H 3, 10; probation with and without doubling; appeal at 10, 30, 60, 1.4%; adaptive 5, 10, 20%) = 80 settings per seed.
+- Timing: one seed over the first 128-setting version (with the three /24 settings) took 21 s, so 20 seeds is well under the 3-hour limit; 20 seeds stay.
+- Decision: the /24 rule is not in the simulated grid. In the first full run, N = 1 blocked 98% of all innocent users and
+  N = 10 never triggered, because the simulated density (10% attackers) puts attackers in every /24. That is an artefact of
+  the world, not a property of the rule, so the rule is reported on the real lists only (E4). The code path stays, tested,
+  behind `detectors.slash24.simulate`.
+- Caught while testing: my expected answer for the probation reset case was off by one day (the engine was right; the
+  test now says why).
+- Sanity from the first run (seed 1): no recovery blocks the most people; a 1-day expiry frees about 92-97% within 7 days but
+  leaks the most abuse; human baseline precision 87.5% (target 90%), logistic 97.3% (target 97.4%).

@@ -69,17 +69,31 @@ detectors:
     fpr_shared_mini: 0.005     # (mini run)
   slash24:                     # Likhomanov & Poliukh 2020: block the whole /24 once N of its addresses are listed
     n_values: [1, 10, 15]      # (paper: Likhomanov & Poliukh 2020)
+    simulate: false            # (our decision) the /24 rule is measured on the real lists only (E4). In a 100,000-address world with 10% attackers every /24
+                               # holds attackers, so N=1 would block the whole world and N=10 would never trigger: that reflects the simulated density, not the rule.
   huang_style:                 # stand-in detector that errs at the rates Huang et al. 2023 report
     operating_points:          # (paper: Huang et al. 2023) true-positive rate at false-positive rate
       - {tpr: 0.9456, fpr: 0.001}
       - {tpr: 0.9985, fpr: 0.01}
   shared_error_multiplier: 1.0 # (assumption) detector error on shared addresses; E7 uses 0.5 and 2.0
+  redetect_delay_days: 1       # (assumption) an attacker a detector has already caught is blocked again after this many days of abuse
+                               # while unblocked (lists are daily; same base value as the real-data replay). Sensitivity: the method's own delay.
+  one_look_per_address: true   # (assumption) each address is scored once: an attacker is caught or missed for the whole year; an innocent address
+                               # is wrongly flagged or not, on a uniformly random day. The papers report one error rate per method, not one per day.
 
 recovery:
   fixed_expiry_days: [1, 10, 30, 90]   # (assumption) 1 and 10 echo the removal times Feal et al. 2021 see
   appeal_days: 5               # (paper: Sommese et al. 2025) owners can ask to lift a block, which takes at most five days
-  decay: {defined_in: step_4}      # (assumption) our own design
-  probation: {defined_in: step_4}  # (assumption) our own design
+  decay:                       # (assumption) our own design, built on the removal times Feal et al. 2021 see
+    half_life_days: [3, 10]    # strength starts at 1, halves every H quiet days, any abuse resets it to 1
+    release_below: 0.1         # released when strength falls below this (3.3 half-lives: 10 days for H=3, 33 days for H=10)
+  probation:                   # (assumption) our own design
+    base_quiet_days: 10        # block lasts while abusive plus this many quiet days (echoes AlienVault's ~10 days, Feal et al. 2021)
+    window_days: 14            # after release, one abusive day re-blocks at once
+    doubling: [true, false]    # on: each violation doubles the quiet days of the next block (cap 365); a clean window resets them
+  appeal:                      # (assumption) appeal rates; the 5-day decision time is from Sommese et al. 2025
+    rates: [0.10, 0.30, 0.60, 0.014]   # chance a newly blocked innocent person appeals; 0.014 is Sommese's real unblocking rate (pessimistic case)
+  no_recovery: permanent       # (assumption) with no recovery rule a block, once placed, is never lifted
   adaptive:                    # (assumption) our own design, learned from real episodes
     reoffence_targets: [0.05, 0.10, 0.20]
     lookup_keys: [network_type, earlier_episodes, previous_episode_length]
